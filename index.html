@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROTOCOLE ZÉRO — Multijoueur</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#090e14;--panel:#121c27;--panel2:#1a2936;--line:#304354;--red:#ff4d55;--green:#57e39a;--amber:#ffd166;--cyan:#62d9ef;--txt:#edf4f8;--muted:#9aabba}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2c3c,#090e14 65%);color:var(--txt);font-family:Inter,Arial,sans-serif;min-height:100vh}
+header{padding:18px 5vw;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:clamp(21px,4vw,30px);font-weight:950;letter-spacing:3px}.logo span{color:var(--red)}.tag{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:4px}
+.timer{font-size:27px;font-weight:900;color:var(--amber);font-variant-numeric:tabular-nums;border:1px solid #67562e;border-radius:8px;padding:8px 14px;background:#211c12}.timer.danger{color:var(--red);border-color:#87343b;animation:pulse .7s infinite alternate}@keyframes pulse{to{box-shadow:0 0 18px #ff454566}}
+main{max-width:1000px;margin:26px auto;padding:0 16px}.panel{background:linear-gradient(145deg,var(--panel),#0e161f);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px;box-shadow:0 12px 32px #0004}
+h1{font-size:clamp(25px,4vw,36px);margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}p{line-height:1.55;color:#c5d2dc}.eyebrow{font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:2px;margin-bottom:10px;text-transform:uppercase}.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+button,input,select{font:inherit}button{background:#1b2c3a;color:var(--txt);border:1px solid #40576a;border-radius:8px;padding:11px 15px;font-weight:750;cursor:pointer}button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#9e292f;border-color:#ed555d}.good{background:#174832;border-color:#3a9366}.warn{background:#493b1c;border-color:#927535}
+input,select{background:#0b131b;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+label{font-size:13px;color:var(--muted)}.field{display:flex;flex-direction:column;gap:7px;flex:1;min-width:180px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.rolecard,.player{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}.rolecard b{display:block;margin-bottom:5px}.rolecard small{color:var(--muted);line-height:1.45}
+.hidden{display:none!important}.status{border-radius:30px;background:#243744;color:var(--cyan);padding:5px 9px;font-size:11px;font-weight:800}.status.ok{background:#163b2b;color:var(--green)}.status.wait{background:#423719;color:var(--amber)}
+.note{border-left:3px solid var(--amber);background:#292315;color:#f2dda4;padding:12px;border-radius:0 8px 8px 0;line-height:1.5}.err{border-left:3px solid var(--red);background:#351b20;color:#ffb1b1;padding:12px;border-radius:0 8px 8px 0}.success{border-left:3px solid var(--green);background:#123527;color:#a8f4ca;padding:12px;border-radius:0 8px 8px 0}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin:14px 0}.player{display:flex;justify-content:space-between;gap:8px;align-items:center}.player small{display:block;color:var(--muted);margin-top:4px}
+.progress{height:8px;background:#283744;border-radius:10px;overflow:hidden;margin:12px 0}.progress>div{height:100%;background:var(--green);width:0}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin:15px 0}.choices button{min-height:52px;overflow-wrap:anywhere}
+.code{font:14px/1.6 Consolas,monospace;background:#080e14;color:#a6eac5;padding:14px;border-radius:8px;white-space:pre-wrap}
+.arena{height:210px;border:1px dashed #53697a;border-radius:10px;position:relative;overflow:hidden;background:repeating-linear-gradient(0deg,#101923,#101923 24px,#14212c 25px)}
+.target{position:absolute;border-radius:50%;min-width:48px;min-height:48px;padding:8px;background:#a92730;border:2px solid #ff7b82}
+footer{text-align:center;color:#718391;font-size:12px;padding:15px}
+@media(max-width:600px){.panel{padding:16px}.timer{font-size:22px}}
+</style></head>
+<body>
+<header><div><div class="logo">PROTOCOLE <span>ZÉRO</span></div><div class="tag">CELLULE DE CRISE · MULTIJOUEUR EN TEMPS RÉEL</div></div><div id="timer" class="timer">05:00</div></header>
+<main>
+<section id="config" class="panel">
+ <div class="eyebrow">Connexion sécurisée</div><h1>Constituez votre équipe.</h1>
+ <p>Un joueur crée le salon et partage son code. Les autres rejoignent depuis leur propre appareil. Les rôles seront distribués au hasard au lancement.</p>
+ <div class="note">Première utilisation : créez un projet Supabase gratuit, activez Realtime, puis renseignez l'URL et la clé publique « anon » ci-dessous. Ces deux valeurs sont destinées à être utilisées côté navigateur. Ne mettez jamais une clé secrète ou service_role ici.</div>
+ <div class="grid" style="margin-top:15px">
+  <div class="field"><label for="supabaseUrl">URL du projet Supabase</label><input id="supabaseUrl" placeholder="https://xxxx.supabase.co"></div>
+  <div class="field"><label for="supabaseKey">Clé publique anon</label><input id="supabaseKey" placeholder="eyJhbGciOi..."></div>
+ </div>
+ <div class="row" style="margin-top:10px"><button onclick="saveConfig()">Enregistrer la configuration sur cet appareil</button><span id="configStatus" class="muted"></span></div>
+ <div class="divider"></div>
+ <div class="grid" style="margin-top:18px">
+  <div class="rolecard"><b>Créer un salon</b><small>Tu deviens l'organisateur et tu peux lancer la partie lorsque l'équipe est prête.</small><div style="margin-top:12px"><label for="createName">Ton pseudo</label><input id="createName" placeholder="Ex. Camille" maxlength="18" style="width:100%;margin-top:6px"><button class="primary" style="margin-top:9px;width:100%" onclick="createRoom()">CRÉER UN SALON</button></div></div>
+  <div class="rolecard"><b>Rejoindre un salon</b><small>Saisis le code communiqué par la personne qui a créé le salon.</small><div style="margin-top:12px"><label for="joinName">Ton pseudo</label><input id="joinName" placeholder="Ex. Eve" maxlength="18" style="width:100%;margin-top:6px"><label for="roomCode" style="display:block;margin-top:8px">Code du salon</label><input id="roomCode" placeholder="ABCDE" maxlength="5" style="width:100%;margin-top:6px;text-transform:uppercase"><button class="good" style="margin-top:9px;width:100%" onclick="joinRoom()">REJOINDRE</button></div></div>
+ </div>
+ <div id="error" class="err hidden" style="margin-top:14px"></div>
+</section>
+<section id="lobby" class="panel hidden">
+ <div class="eyebrow">Salle d'attente</div><div class="row between"><div><h1>Salon <span id="roomLabel" style="color:var(--cyan)"></span></h1><p class="muted" id="lobbyMessage">En attente des joueurs…</p></div><button onclick="copyRoom()">COPIER LE CODE</button></div>
+ <div class="players" id="players"></div>
+ <div class="row between"><label for="teamSize">Taille de l'équipe</label><select id="teamSize" onchange="updateLobby()"><option value="3">3 joueurs — les trois rôles</option><option value="2">2 joueurs — chef de projet + testeur</option></select></div>
+ <p class="muted" style="font-size:13px">Les rôles sont tirés au sort au lancement. En équipe de deux, le rôle développeur est retiré du tirage.</p>
+ <div class="row" style="margin-top:15px"><button id="startBtn" class="primary" onclick="launchGame()">LANCER LA MISSION</button><button onclick="leaveRoom()">QUITTER LE SALON</button></div>
+ <div id="lobbyError" class="err hidden" style="margin-top:12px"></div>
+</section>
+<section id="game" class="hidden">
+ <div class="panel">
+  <div class="row between"><div><div class="eyebrow">Mission en cours</div><div id="stageLabel" class="muted">ÉPREUVE 1 / 5</div></div><span class="status" id="scoreLabel">0 / 5 verrous</span></div>
+  <div class="progress"><div id="progressBar"></div></div><h1 id="stageTitle"></h1><p id="stageIntro"></p>
+  <div id="rolePanel" class="rolecard"></div>
+  <div id="challenge" style="margin-top:15px"></div><div id="feedback"></div>
+  <div class="row" style="margin-top:14px"><button id="nextBtn" class="good hidden" onclick="hostNext()">ÉPREUVE SUIVANTE →</button><button id="endBtn" class="warn hidden" onclick="hostFinish()">TERMINER LA MISSION</button></div>
+ </div>
+ <div class="panel"><div class="eyebrow">Équipe connectée</div><div id="gamePlayers" class="players"></div></div>
+</section>
+<section id="finished" class="panel hidden"><div class="eyebrow">Compte rendu de mission</div><h1 id="finishTitle">Mission terminée</h1><p id="finishText"></p><button class="primary" onclick="location.reload()">RETOUR À L'ACCUEIL</button></section>
+</main><footer>PROTOCOLE ZÉRO · Prototype multijoueur · BUT 1 Informatique</footer>
+<script>
+const $=id=>document.getElementById(id);
+let client=null,channel=null,room='',name='',uid=localStorage.getItem('pz_uid')||crypto.randomUUID(),isHost=false,teamSize=3,players={},roles={},gameState=null,timerHandle=null,cooldown=false,hitCount=0,orderPicked=[];
+localStorage.setItem('pz_uid',uid);
+const stages=[
+ {title:'Signal parasite',intro:'Une balise de sécurité apparaît et disparaît. Le testeur doit cliquer dessus trois fois.',secret:'La cible rouge se déplace dans la zone. Il faut la cliquer 3 fois. Guide le testeur avec des indications courtes : gauche, droite, haut, bas.',pm:'Guide le testeur pour qu’il clique trois fois sur la cible rouge qui bouge. Décris sa position avec des repères simples.',kind:'target'},
+ {title:'Conversion d’urgence',intro:'Le terminal demande le code binaire correspondant au nombre décimal 5.',secret:'La bonne réponse est 0101 : 4 + 1 = 5, donc les bits de poids 4 et 1 sont activés.',pm:'Fais convertir 5 en binaire sur 4 bits. Demande au testeur de choisir la bonne proposition.',kind:'choice',options:[['0101',true],['0011',false],['1001',false],['0110',false]]},
+ {title:'Algorithme de secours',intro:'Remettez les trois instructions dans le bon ordre pour démarrer le serveur.',secret:'Ordre correct : Demander une valeur → Lire une valeur → Afficher le résultat.',pm:'Il faut demander la donnée, la lire, puis afficher le résultat. Guide le testeur dans cet ordre.',kind:'order',options:[['Afficher le résultat',false],['Lire une valeur',false],['Demander une valeur',false]]},
+ {title:'Requête corrompue',intro:'La table CLIENT contient ID et NOM. Quelle requête affiche les noms sans doublons ?',secret:'SELECT DISTINCT NOM FROM CLIENT; DISTINCT élimine les doublons.',pm:'Cherche une requête SELECT sur NOM depuis CLIENT, avec DISTINCT pour éliminer les doublons.',kind:'choice',options:[['SELECT NOM FROM CLIENT;',false],['SELECT DISTINCT NOM FROM CLIENT;',true],['SELECT UNIQUE CLIENT FROM NOM;',false],['GET DISTINCT NOM IN CLIENT;',false]]},
+ {title:'Dernier verrou',intro:'Le programme affiche « Accès autorisé » uniquement si age est supérieur ou égal à 18.',secret:'La bonne condition est age >= 18. Le symbole >= inclut aussi 18.',pm:'Attention à la nuance : supérieur ou égal à 18. En Java, quel opérateur correspond à cela ?',kind:'choice',options:[['age > 18',false],['age >= 18',true],['age = 18',false],['age <= 18',false]]}
+];
+function showError(msg){$('error').textContent=msg;$('error').classList.remove('hidden')}
+function hideError(){$('error').classList.add('hidden')}
+function saveConfig(){const u=$('supabaseUrl').value.trim(),k=$('supabaseKey').value.trim();if(!u||!k){$('configStatus').textContent='Renseigne les deux champs.';return}localStorage.setItem('pz_url',u);localStorage.setItem('pz_key',k);$('configStatus').textContent='Configuration enregistrée sur cet appareil.'}
+function loadConfig(){$('supabaseUrl').value=localStorage.getItem('pz_url')||'';$('supabaseKey').value=localStorage.getItem('pz_key')||''}
+function connect(){const u=$('supabaseUrl').value.trim()||localStorage.getItem('pz_url'),k=$('supabaseKey').value.trim()||localStorage.getItem('pz_key');if(!u||!k)throw Error('Ajoute d’abord l’URL Supabase et la clé publique anon.');client=window.supabase.createClient(u,k);return client}
+function makeCode(){return Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')}
+async function createRoom(){try{hideError();connect();name=$('createName').value.trim();if(!name)throw Error('Choisis un pseudo.');room=makeCode();isHost=true;await enterChannel()}catch(e){showError(e.message)}}
+async function joinRoom(){try{hideError();connect();name=$('joinName').value.trim();room=$('roomCode').value.trim().toUpperCase();isHost=false;if(!name||room.length!==5)throw Error('Indique un pseudo et un code de salon de 5 caractères.');await enterChannel()}catch(e){showError(e.message)}}
+async function enterChannel(){
+ channel=client.channel('pz-room-'+room,{config:{presence:{key:uid},broadcast:{self:false}}});
+ channel.on('presence',{event:'sync'},()=>{syncPlayers();if(isHost)broadcast('lobby-update',{players:Object.values(players),teamSize})});
+ channel.on('broadcast',{event:'lobby-update'},p=>{if(!isHost){players={};(p.payload.players||[]).forEach(x=>players[x.id]=x);teamSize=p.payload.teamSize||teamSize;renderPlayers();updateLobby()}});
+ channel.on('broadcast',{event:'game-start'},p=>{if(!isHost){roles=p.payload.roles;gameState=p.payload.state;teamSize=p.payload.teamSize;showGame()}});
+ channel.on('broadcast',{event:'game-state'},p=>{if(!isHost){gameState=p.payload;renderGame()}});
+ channel.on('broadcast',{event:'timer-tick'},p=>{if(!isHost)updateTimer(p.payload.time)});
+ channel.on('broadcast',{event:'test-action'},p=>{if(isHost)handleAction(p.payload)});
+ channel.on('broadcast',{event:'game-finish'},p=>{showFinished(p.payload)});
+ const status=await channel.subscribe(async s=>{if(s==='SUBSCRIBED'){await channel.track({id:uid,name,joinedAt:Date.now(),host:isHost});$('config').classList.add('hidden');$('lobby').classList.remove('hidden');$('roomLabel').textContent=room;updateLobby();}});
+ setTimeout(()=>{if(!channel)showError('Connexion au salon impossible. Vérifie la configuration Supabase et le réseau.')},9000)
+}
+function syncPlayers(){const state=channel.presenceState();players={};Object.values(state).flat().forEach(p=>{if(p.id)players[p.id]=p});renderPlayers();updateLobby()}
+function renderPlayers(){const list=Object.values(players);$('players').innerHTML=list.map(p=>`<div class="player"><div><b>${escapeHtml(p.name||'Joueur')}</b><small>${p.host?'Organisateur':'Participant'}</small></div><span class="status ok">En ligne</span></div>`).join('')||'<p class="muted">En attente des joueurs…</p>';$('gamePlayers').innerHTML=$('players').innerHTML}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function updateLobby(){teamSize=+$('teamSize').value||teamSize;$('startBtn').disabled=!isHost||Object.keys(players).length!==teamSize;$('lobbyMessage').textContent=`${Object.keys(players).length} / ${teamSize} joueurs connectés`;$('teamSize').disabled=!isHost}
+function broadcast(event,payload){if(channel)channel.send({type:'broadcast',event,payload})}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+async function launchGame(){syncPlayers();teamSize=+$('teamSize').value;if(Object.keys(players).length!==teamSize){$('lobbyError').textContent=`Il faut exactement ${teamSize} joueurs connectés.`;$('lobbyError').classList.remove('hidden');return}
+ let ids=shuffle(Object.keys(players));let assigned=teamSize===3?['developpeur','chef','testeur']:['chef','testeur'];roles={};ids.forEach((id,i)=>roles[id]=assigned[i]);
+ gameState={index:0,score:0,time:300,feedback:'',solved:false,startedAt:Date.now()};broadcast('game-start',{roles,state:gameState,teamSize});showGame();clearInterval(timerHandle);timerHandle=setInterval(()=>{if(!isHost||!gameState)return;if(!gameState.solved){gameState.time=Math.max(0,gameState.time-1);if(gameState.time<=0){broadcast('game-finish',{won:false,score:gameState.score});showFinished({won:false,score:gameState.score});return}}broadcast('timer-tick',{time:gameState.time});updateTimer(gameState.time)},1000)}
+function showGame(){$('lobby').classList.add('hidden');$('game').classList.remove('hidden');renderGame()}
+function myRole(){return roles[uid]||'spectateur'}
+function updateTimer(t){$('timer').textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;$('timer').classList.toggle('danger',t<=60)}
+function renderGame(){if(!gameState)return;const st=stages[gameState.index];updateTimer(gameState.time);cooldown=!!(gameState.cooldownUntil&&Date.now()<gameState.cooldownUntil);$('stageLabel').textContent=`ÉPREUVE ${gameState.index+1} / 5`;$('scoreLabel').textContent=`${gameState.score} / 5 verrous`;$('progressBar').style.width=(gameState.score/5*100)+'%';$('stageTitle').textContent=st.title;$('stageIntro').textContent=st.intro;$('feedback').innerHTML=gameState.feedback?`<div class="${gameState.solved?'success':'note'}">${escapeHtml(gameState.feedback)}</div>`:'';const role=myRole();let panel='';
+ if(role==='developpeur')panel=`<div class="eyebrow">Canal développeur · confidentiel</div><b>Solution technique</b><p>${st.secret}</p><small class="muted">Transmets ces informations oralement au chef de projet. Ne les montre pas au testeur.</small>`;
+ else if(role==='chef')panel=`<div class="eyebrow">Canal chef de projet</div><b>Consignes de guidage</b><p>${st.pm}</p><small class="muted">Explique au testeur quoi faire, sans manipuler son appareil.</small>`;
+ else panel=`<div class="eyebrow">Canal testeur · interface opérateur</div><b>Écran de manipulation</b><p>Écoute ton chef de projet. Tu peux demander de répéter la consigne. Les erreurs coûtent 5 secondes et déclenchent un blocage de 3 secondes.</p>`;
+ $('rolePanel').innerHTML=panel;
+ const challenge=$('challenge');challenge.innerHTML='';
+ if(role==='testeur'&&!gameState.solved){if(st.kind==='target'){challenge.innerHTML='<div class="arena" id="arena"><button class="target" id="target">●</button></div><p class="muted">Balises neutralisées : <b id="hits">'+(gameState.hits||0)+' / 3</b></p>';moveTarget();$('target').onclick=()=>sendAction({kind:'target'})}
+ else if(st.kind==='choice'){let opts=shuffle(st.options);challenge.innerHTML='<div class="choices">'+opts.map(o=>`<button onclick="sendAction({kind:'choice',answer:${JSON.stringify(o[0])}})">${escapeHtml(o[0])}</button>`).join('')+'</div>'}
+ else if(st.kind==='order'){let opts=shuffle(['Afficher le résultat','Lire une valeur','Demander une valeur']);challenge.innerHTML='<p class="muted">Clique les étapes dans le bon ordre.</p><div class="choices">'+opts.map(o=>`<button onclick="sendAction({kind:'order',answer:${JSON.stringify(o)}})">${o}</button>`).join('')+'</div><div id="orderStatus" class="code">Ordre sélectionné : —</div>';orderPicked=[]}
+ }else if(role!=='testeur')challenge.innerHTML='<div class="note">L’épreuve est affichée uniquement sur l’appareil du testeur. Coordonnez-vous à l’oral !</div>';
+ $('nextBtn').classList.toggle('hidden',!isHost||!gameState.solved||gameState.index>=4);$('endBtn').classList.toggle('hidden',!isHost||!gameState.solved||gameState.index<4);
+}
+function moveTarget(){const arena=$('arena'),t=$('target');if(!arena||!t)return;t.style.left=Math.max(0,Math.random()*(arena.clientWidth-60))+'px';t.style.top=Math.max(0,Math.random()*(arena.clientHeight-60))+'px'}
+function sendAction(a){if(cooldown||gameState.solved)return;if(a.kind==='order'){orderPicked.push(a.answer);$('orderStatus').textContent='Ordre sélectionné : '+orderPicked.join(' → ');if(orderPicked.length<3)return;a.answer=orderPicked; a.kind='order-final'}broadcast('test-action',{...a,from:uid});if(isHost)handleAction({...a,from:uid})}
+function handleAction(a){if(!gameState||gameState.solved|| (gameState.cooldownUntil&&Date.now()<gameState.cooldownUntil))return;const st=stages[gameState.index];let ok=false;if(st.kind==='target'){gameState.hits=(gameState.hits||0)+1;ok=gameState.hits>=3;if(!ok){gameState.feedback=`Balise touchée : ${gameState.hits}/3.`;broadcast('game-state',gameState);renderGame();return}}
+ else if(st.kind==='choice')ok=st.options.some(o=>o[0]===a.answer&&o[1]);
+ else if(st.kind==='order-final')ok=Array.isArray(a.answer)&&a.answer.join('|')==='Demander une valeur|Lire une valeur|Afficher le résultat';
+ if(ok){gameState.solved=true;gameState.score++;gameState.feedback='Verrou désactivé ! Bonne coordination.'}
+ else {gameState.time=Math.max(0,gameState.time-5);gameState.cooldownUntil=Date.now()+3000;gameState.feedback='Mauvaise réponse : −5 secondes. Nouvelle tentative dans 3 secondes.';broadcast('game-state',gameState);renderGame();cooldown=true;setTimeout(()=>{cooldown=false;if(gameState){gameState.cooldownUntil=0}if(gameState&&gameState.time<=0){broadcast('game-finish',{won:false,score:gameState.score});showFinished({won:false,score:gameState.score})}else if(gameState){gameState.feedback='Vous pouvez réessayer.';broadcast('game-state',gameState);renderGame()}},3000);return}
+ broadcast('game-state',gameState);renderGame()}
+function hostNext(){if(!isHost||!gameState.solved)return;if(gameState.index===4){hostFinish();return}gameState.index++;gameState.solved=false;gameState.feedback='';gameState.hits=0;broadcast('game-state',gameState);renderGame()}
+function hostFinish(){if(!isHost)return;broadcast('game-finish',{won:gameState.score===5,score:gameState.score});showFinished({won:gameState.score===5,score:gameState.score})}
+function showFinished(data){clearInterval(timerHandle);$('game').classList.add('hidden');$('finished').classList.remove('hidden');$('timer').classList.remove('danger');$('finishTitle').textContent=data.won?'SYSTÈME SÉCURISÉ':'MISSION TERMINÉE';$('finishText').textContent=data.won?'Les cinq verrous ont été désactivés. Votre équipe a réussi grâce à sa coordination.':`Mission arrêtée. ${data.score||0}/5 verrous désactivés. Prenez un moment pour analyser votre communication.`}
+function copyRoom(){navigator.clipboard.writeText(room).then(()=>alert('Code copié : '+room)).catch(()=>alert('Code du salon : '+room))}
+async function leaveRoom(){clearInterval(timerHandle);if(channel){await channel.unsubscribe();channel=null}location.reload()}
+loadConfig();
+</script></body></html>
