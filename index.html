@@ -27,7 +27,7 @@ footer{text-align:center;color:#718391;font-size:12px;padding:15px}
 @media(max-width:600px){.panel{padding:16px}.timer{font-size:22px}}
 </style></head>
 <body>
-<header><div><div class="logo">PROTOCOLE <span>ZÉRO</span></div><div class="tag">CELLULE DE CRISE · MULTIJOUEUR EN TEMPS RÉEL</div></div><div id="timer" class="timer">05:00</div></header>
+<header><div><div class="logo">PROTOCOLE <span>ZÉRO</span></div><div class="tag">CELLULE DE CRISE · MULTIJOUEUR EN TEMPS RÉEL</div></div><div id="timer" class="timer">08:00</div></header>
 <main>
 <section id="config" class="panel">
  <div class="eyebrow">Connexion sécurisée</div><h1>Constituez votre équipe.</h1>
@@ -104,7 +104,7 @@ function broadcast(event,payload){if(channel)channel.send({type:'broadcast',even
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 async function launchGame(){syncPlayers();teamSize=+$('teamSize').value;if(Object.keys(players).length!==teamSize){$('lobbyError').textContent=`Il faut exactement ${teamSize} joueurs connectés.`;$('lobbyError').classList.remove('hidden');return}
  let ids=shuffle(Object.keys(players));let assigned=teamSize===3?['developpeur','chef','testeur']:['chef','testeur'];roles={};ids.forEach((id,i)=>roles[id]=assigned[i]);
- gameState={index:0,score:0,time:300,feedback:'',solved:false,startedAt:Date.now()};broadcast('game-start',{roles,state:gameState,teamSize});showGame();clearInterval(timerHandle);timerHandle=setInterval(()=>{if(!isHost||!gameState)return;if(!gameState.solved){gameState.time=Math.max(0,gameState.time-1);if(gameState.time<=0){broadcast('game-finish',{won:false,score:gameState.score});showFinished({won:false,score:gameState.score});return}}broadcast('timer-tick',{time:gameState.time});updateTimer(gameState.time)},1000)}
+ gameState={index:0,score:0,time:480,feedback:'',solved:false,startedAt:Date.now(),optionOrders:stages.map(st=>st.options?shuffle(st.options.map(o=>o[0])):[]),orderOptions:shuffle(['Afficher le résultat','Lire une valeur','Demander une valeur'])};broadcast('game-start',{roles,state:gameState,teamSize});showGame();clearInterval(timerHandle);timerHandle=setInterval(()=>{if(!isHost||!gameState)return;if(!gameState.solved){gameState.time=Math.max(0,gameState.time-1);if(gameState.time<=0){broadcast('game-finish',{won:false,score:gameState.score});showFinished({won:false,score:gameState.score});return}}broadcast('timer-tick',{time:gameState.time});updateTimer(gameState.time)},1000)}
 function showGame(){$('lobby').classList.add('hidden');$('game').classList.remove('hidden');renderGame()}
 function myRole(){return roles[uid]||'spectateur'}
 function updateTimer(t){$('timer').textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;$('timer').classList.toggle('danger',t<=60)}
@@ -115,8 +115,18 @@ function renderGame(){if(!gameState)return;const st=stages[gameState.index];upda
  $('rolePanel').innerHTML=panel;
  const challenge=$('challenge');challenge.innerHTML='';
  if(role==='testeur'&&!gameState.solved){if(st.kind==='target'){challenge.innerHTML='<div class="arena" id="arena"><button class="target" id="target">●</button></div><p class="muted">Balises neutralisées : <b id="hits">'+(gameState.hits||0)+' / 3</b></p>';moveTarget();$('target').onclick=()=>sendAction({kind:'target'})}
- else if(st.kind==='choice'){let opts=shuffle(st.options);challenge.innerHTML='<div class="choices">'+opts.map(o=>`<button onclick="sendAction({kind:'choice',answer:${JSON.stringify(o[0])}})">${escapeHtml(o[0])}</button>`).join('')+'</div>'}
- else if(st.kind==='order'){let opts=shuffle(['Afficher le résultat','Lire une valeur','Demander une valeur']);challenge.innerHTML='<p class="muted">Clique les étapes dans le bon ordre.</p><div class="choices">'+opts.map(o=>`<button onclick="sendAction({kind:'order',answer:${JSON.stringify(o)}})">${o}</button>`).join('')+'</div><div id="orderStatus" class="code">Ordre sélectionné : —</div>';orderPicked=[]}
+ else if(st.kind==='choice'){
+  const order=gameState.optionOrders?.[gameState.index]||st.options.map(o=>o[0]);
+  const opts=order.map(value=>st.options.find(o=>o[0]===value)).filter(Boolean);
+  challenge.innerHTML='<div class="choices">'+opts.map((o,i)=>`<button type="button" data-choice-index="${i}">${escapeHtml(o[0])}</button>`).join('')+'</div>';
+  challenge.querySelectorAll('[data-choice-index]').forEach((btn,i)=>btn.addEventListener('click',()=>sendAction({kind:'choice',answer:opts[i][0]})));
+ }
+ else if(st.kind==='order'){
+  const opts=gameState.orderOptions||['Afficher le résultat','Lire une valeur','Demander une valeur'];
+  challenge.innerHTML='<p class="muted">Clique les étapes dans le bon ordre.</p><div class="choices">'+opts.map((o,i)=>`<button type="button" data-order-index="${i}">${escapeHtml(o)}</button>`).join('')+'</div><div id="orderStatus" class="code">Ordre sélectionné : —</div>';
+  challenge.querySelectorAll('[data-order-index]').forEach((btn,i)=>btn.addEventListener('click',()=>sendAction({kind:'order',answer:opts[i]})));
+  orderPicked=[];
+ }
  }else if(role!=='testeur')challenge.innerHTML='<div class="note">L’épreuve est affichée uniquement sur l’appareil du testeur. Coordonnez-vous à l’oral !</div>';
  $('nextBtn').classList.toggle('hidden',!isHost||!gameState.solved||gameState.index>=4);$('endBtn').classList.toggle('hidden',!isHost||!gameState.solved||gameState.index<4);
 }
@@ -128,7 +138,7 @@ function handleAction(a){if(!gameState||gameState.solved|| (gameState.cooldownUn
  if(ok){gameState.solved=true;gameState.score++;gameState.feedback='Verrou désactivé ! Bonne coordination.'}
  else {gameState.time=Math.max(0,gameState.time-5);gameState.cooldownUntil=Date.now()+3000;gameState.feedback='Mauvaise réponse : −5 secondes. Nouvelle tentative dans 3 secondes.';broadcast('game-state',gameState);renderGame();cooldown=true;setTimeout(()=>{cooldown=false;if(gameState){gameState.cooldownUntil=0}if(gameState&&gameState.time<=0){broadcast('game-finish',{won:false,score:gameState.score});showFinished({won:false,score:gameState.score})}else if(gameState){gameState.feedback='Vous pouvez réessayer.';broadcast('game-state',gameState);renderGame()}},3000);return}
  broadcast('game-state',gameState);renderGame()}
-function hostNext(){if(!isHost||!gameState.solved)return;if(gameState.index===4){hostFinish();return}gameState.index++;gameState.solved=false;gameState.feedback='';gameState.hits=0;broadcast('game-state',gameState);renderGame()}
+function hostNext(){if(!isHost||!gameState.solved)return;if(gameState.index===4){hostFinish();return}gameState.index++;gameState.solved=false;gameState.feedback='';gameState.hits=0;orderPicked=[];broadcast('game-state',gameState);renderGame()}
 function hostFinish(){if(!isHost)return;broadcast('game-finish',{won:gameState.score===5,score:gameState.score});showFinished({won:gameState.score===5,score:gameState.score})}
 function showFinished(data){clearInterval(timerHandle);$('game').classList.add('hidden');$('finished').classList.remove('hidden');$('timer').classList.remove('danger');$('finishTitle').textContent=data.won?'SYSTÈME SÉCURISÉ':'MISSION TERMINÉE';$('finishText').textContent=data.won?'Les cinq verrous ont été désactivés. Votre équipe a réussi grâce à sa coordination.':`Mission arrêtée. ${data.score||0}/5 verrous désactivés. Prenez un moment pour analyser votre communication.`}
 function copyRoom(){navigator.clipboard.writeText(room).then(()=>alert('Code copié : '+room)).catch(()=>alert('Code du salon : '+room))}
