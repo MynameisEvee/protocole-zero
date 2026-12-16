@@ -235,7 +235,7 @@ $('startBtn').onclick=()=>{hideError('lobbyError');startGame()};
 function currentPilotId(){
  if(!gameState||!gameState.turnOrder.length)return '';
  const elapsed=300-gameState.timeLeft;
- const turn=Math.floor(elapsed/60)%gameState.turnOrder.length;
+ const turn=Math.floor(elapsed/50)%gameState.turnOrder.length;
  return gameState.turnOrder[turn];
 }
 function currentPilotName(){
@@ -297,9 +297,9 @@ function renderGame(){
  $('score').textContent=gameState.score;
  $('hits').textContent=gameState.hits;
  $('streak').textContent=gameState.streak;
- $('timeBar').style.width=(gameState.timeLeft/300*100)+'%';
+ $('timeBar').style.width=(Math.min(100,gameState.timeLeft/300*100))+'%';
  $('pilotInfo').textContent='Pilote actuel : '+currentPilotName();
- const remaining=60-((300-gameState.timeLeft)%60);
+ const remaining=50-((300-gameState.timeLeft)%50);
  $('teamBadge').textContent=gameState.roster.length+' JOUEURS';
  $('comboInfo').textContent=gameState.comboLeft>0?'COMBO ×2 · '+gameState.comboLeft+'s':'COMBO INACTIF';
  const isPilot=uid===currentPilotId();
