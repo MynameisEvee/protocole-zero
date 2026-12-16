@@ -248,7 +248,7 @@ const zones=[
  {name:'bas centre',label:'Bas centre',arrow:'↓',key:'8'},
  {name:'bas droite',label:'Bas droite',arrow:'↘',key:'9'}
 ];
-let client=null,channel=null,room='',name='',isHost=false,players={},gameState=null;
+let client=null,channel=null,room='',name='',isHost=false,players={},gameState=null,assignedOperatorId='';
 let secretTargetIndex=-1,previousTargetIndex=-1,hostTimer=null,localSelection=null,voiceEnabled=false,lastSpokenFeedback='';
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(id){['home','lobby','game','finished'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
@@ -266,6 +266,12 @@ function renderPlayers(){
 function readPresence(){
  players={};
  Object.values(channel.presenceState()).flat().forEach(p=>{if(p.id)players[p.id]={id:p.id,name:p.name||'Joueur',host:!!p.host}});
+ if(isHost){
+  const guests=Object.values(players).filter(p=>!p.host);
+  if(assignedOperatorId&&!players[assignedOperatorId])assignedOperatorId='';
+  if(!assignedOperatorId&&guests.length)assignedOperatorId=guests[0].id;
+  guests.forEach(p=>{if(p.id!==assignedOperatorId)send('reject',{id:p.id})});
+ }
  renderPlayers();
 }
 async function connect(n,code,host){
@@ -294,6 +300,9 @@ async function connect(n,code,host){
  });
  channel.on('broadcast',{event:'action'},p=>{if(isHost)handleAction(p.payload)});
  channel.on('broadcast',{event:'finish'},p=>showFinished(p.payload));
+ channel.on('broadcast',{event:'reject'},p=>{
+  if(p.payload&&p.payload.id===uid){channel.unsubscribe();show('home');setError('homeError','Ce salon est complet : PROTOCOLE ZÉRO se joue à deux personnes seulement.');}
+ });
  channel.on('broadcast',{event:'lobby'},p=>{if(!isHost){players={};(p.payload.players||[]).forEach(x=>players[x.id]=x);renderPlayers()}});
  await new Promise((resolve,reject)=>{
   let done=false;
@@ -467,7 +476,6 @@ $('zonesBtn').onclick=()=>speak('Les neuf zones, dans l’ordre du pavé. Un : h
 document.addEventListener('keydown',e=>{
  if($('operatorScreen').classList.contains('hidden')||$('game').classList.contains('hidden'))return;
  if(/^[1-9]$/.test(e.key)&&!e.repeat){selectZone(Number(e.key)-1)}
- if(e.key==='Enter'&&localSelection!==null){$('confirmBtn').click()}
 });
 function finishGame(){
  if(!isHost||!gameState||!gameState.running)return;
