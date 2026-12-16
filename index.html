@@ -3,175 +3,313 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PROTOCOLE ZÉRO — Cibles</title>
+<meta name="theme-color" content="#07121f">
+<title>PROTOCOLE ZÉRO — Duo de crise</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#090e14;--panel:#121d28;--line:#34495a;--red:#ff5059;--green:#57e39a;--amber:#ffd166;--cyan:#6bdcf0;--txt:#edf4f8;--muted:#a1b1bf}
+:root{color-scheme:dark;--bg:#07121f;--panel:#101f30;--line:#294158;--text:#eff8ff;--muted:#a8bacb;--cyan:#65e8f2;--gold:#ffd36b;--green:#73f0aa;--red:#ff6677}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b3040,#090e14 65%);font-family:Arial,sans-serif;color:var(--txt)}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 5vw;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.logo{font-size:clamp(22px,4vw,32px);font-weight:900;letter-spacing:3px}.logo span{color:var(--red)}
-.tag,.eyebrow{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:bold}
-.timer{font-size:28px;font-weight:900;color:var(--amber);padding:9px 16px;border:1px solid #6b5930;border-radius:9px;background:#211c12;font-variant-numeric:tabular-nums}
-.timer.danger{color:var(--red);border-color:var(--red)}
-main{max-width:1050px;margin:26px auto;padding:0 16px}
-.panel{background:linear-gradient(145deg,#14212d,#0e161f);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px;box-shadow:0 12px 32px #0005}
-h1{font-size:clamp(25px,4vw,36px);margin:8px 0}h2{font-size:21px}
-p{line-height:1.55;color:#c7d4dd}.muted,small{color:var(--muted)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.card{background:#1a2a38;border:1px solid var(--line);border-radius:10px;padding:15px}
-.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}
-input,select,button{font:inherit}
-input,select{width:100%;padding:12px;background:#0a131c;color:var(--txt);border:1px solid var(--line);border-radius:8px}
-button{padding:11px 15px;border-radius:8px;border:1px solid #496174;background:#1d3040;color:var(--txt);font-weight:bold;cursor:pointer}
-button:hover{filter:brightness(1.2)}button:disabled{opacity:.42;cursor:not-allowed}
-.primary{background:#9e292f;border-color:#ef5961}.good{background:#174832;border-color:#3a9366}
+html{min-height:100%;background:#07121f}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1b3853 0,#091421 58%,#050b12 100%);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);transition:background .3s ease}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .hidden{display:none!important}
-.players,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;margin:14px 0}
-.player,.stat{padding:12px;border:1px solid var(--line);border-radius:9px;background:#1a2a38}
-.status{font-size:11px;color:var(--green)}
-.note,.success,.error{padding:12px;border-radius:8px;margin-top:12px;line-height:1.5}
-.note{background:#302817;color:#ffe2a0;border-left:3px solid var(--amber)}
-.success{background:#123527;color:#a8f4ca;border-left:3px solid var(--green)}
-.error{background:#351b20;color:#ffb1b1;border-left:3px solid var(--red)}
-.badge{display:inline-block;padding:6px 10px;border-radius:20px;background:#253846;color:var(--cyan);font-size:12px;font-weight:bold}
-.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
-.hudbox{padding:13px;border:1px solid var(--line);border-radius:10px;background:#101a24;text-align:center}
-.hudbox strong{display:block;font-size:25px;margin-top:5px;font-variant-numeric:tabular-nums}
-.hudbox small{font-size:10px;letter-spacing:1px;text-transform:uppercase}
-.arena{height:min(48vw,380px);min-height:260px;max-height:380px;border:1px solid #50697b;border-radius:12px;position:relative;background:radial-gradient(ellipse at center,#1a2b39,#0a121b 75%);overflow:hidden;isolation:isolate}
-.arena:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#38516522 1px,transparent 1px),linear-gradient(90deg,#38516522 1px,transparent 1px);background-size:35px 35px;pointer-events:none}
-.arena:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,transparent 30%,#0004 100%);pointer-events:none}
-.target{position:absolute;width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);font-size:25px;font-weight:900;box-shadow:0 0 18px currentColor;z-index:2;animation:pop .16s ease-out}
-.target.normal{background:#14556a;border:3px solid #70e7ff;color:#b9f5ff}
-.target.gold{width:43px;height:43px;background:#72530c;border:3px solid #ffe27a;color:#fff0aa;box-shadow:0 0 22px #ffd166}
-.target.chrono{background:#155137;border:3px solid #65efaa;color:#b9ffd9;box-shadow:0 0 20px #57e39a}
-.target.virus{background:#641e2b;border:3px solid #ff6473;color:#ffd2d6;box-shadow:0 0 20px #ff5059}
-.target.disabled{pointer-events:none;filter:grayscale(.7);opacity:.55}
-@keyframes pop{from{scale:.45;opacity:.5}to{scale:1;opacity:1}}
-.legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.legend span{font-size:12px;border:1px solid var(--line);background:#15232f;border-radius:20px;padding:7px 10px}
-.progress{height:8px;background:#293946;border-radius:10px;overflow:hidden;margin:12px 0}.progress div{height:100%;background:var(--green);width:0;transition:width .3s}
-.pilot{border:1px solid #7d6931;background:#282315;color:#ffe39a;padding:12px 14px;border-radius:9px}
-.feedback{min-height:44px;margin-top:12px}
-footer{text-align:center;color:#718391;padding:18px;font-size:12px}
-@media(max-width:600px){.panel{padding:16px}.timer{font-size:22px}.hud{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.hudbox{padding:9px 4px}.hudbox strong{font-size:20px}.target{width:52px;height:52px}}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px clamp(16px,4vw,48px);border-bottom:1px solid #294158;background:#07121fd9;backdrop-filter:blur(14px);position:relative;z-index:5}
+.brand{font-size:clamp(20px,3vw,30px);font-weight:950;letter-spacing:3px}.brand span{color:#ff6478}
+.brand-sub{font-size:10px;letter-spacing:2.5px;color:#8da9c0;margin-top:4px;font-weight:800}
+.timer{font-size:clamp(22px,3vw,30px);font-weight:950;letter-spacing:2px;color:var(--gold);font-variant-numeric:tabular-nums;padding:9px 16px;border:1px solid #785f2c;border-radius:12px;background:#231d12;box-shadow:0 0 25px #ffd36b18}
+.timer.danger{color:#ff6879;border-color:#ff6879;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 20px #ff687966}}
+main{max-width:1160px;margin:28px auto;padding:0 16px 35px}
+.panel{background:linear-gradient(145deg,#13263a,#0d1927);border:1px solid #294158;border-radius:22px;padding:clamp(18px,3vw,30px);margin-bottom:17px;box-shadow:0 18px 55px #0005}
+.eyebrow{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;font-weight:900;color:#70e1ee}
+h1{font-size:clamp(29px,5vw,48px);line-height:1.04;letter-spacing:-1.5px;margin:10px 0 14px}
+h2{font-size:22px;margin:0 0 10px}
+p{color:#c3d2e0;line-height:1.6;margin:8px 0}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{padding:20px;border-radius:16px;background:#0d1a28;border:1px solid #2b435a}
+label{display:block;color:#c5d6e5;font-size:13px;font-weight:800;margin:12px 0 7px}
+input{width:100%;padding:14px 15px;border-radius:10px;border:1px solid #38536b;background:#08121d;color:white}
+.btn{padding:13px 17px;border-radius:11px;border:1px solid #496780;background:#20384e;color:#f2f8ff;font-weight:900;letter-spacing:.3px;transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn-primary{background:linear-gradient(135deg,#a82b43,#71223d);border-color:#f36b7f}
+.btn-cyan{background:linear-gradient(135deg,#087e91,#075467);border-color:#4fe4f2}
+.btn-green{background:linear-gradient(135deg,#16613d,#0d422f);border-color:#69e8a4}
+.wide{width:100%;margin-top:11px}
+.note,.error,.success{padding:14px 16px;border-radius:12px;margin-top:14px;line-height:1.55}
+.note{background:#302817;border:1px solid #6f5928;color:#ffe7aa}
+.error{background:#351b22;border:1px solid #783344;color:#ffc1ca}
+.success{background:#102f26;border:1px solid #276b50;color:#b8ffd8}
+.player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.player-card{border:1px solid #35516b;background:#0a1724;border-radius:14px;padding:16px}
+.player-card.guide{border-color:#3a9eae}.player-card.operator{border-color:#a48a3b}
+.role-name{font-weight:950;font-size:18px;margin:6px 0}.role-tag{font-size:10px;letter-spacing:1.8px;font-weight:900}
+.small{font-size:12px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 12px;background:#1a344a;border:1px solid #35536b;color:#bceefa;font-size:11px;font-weight:900;letter-spacing:1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#091724;border:1px solid #2a4359;border-radius:13px;padding:14px}
+.stat span{display:block;color:#9eb3c5;font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.stat strong{display:block;font-size:clamp(22px,3vw,30px);margin-top:5px;font-variant-numeric:tabular-nums}
+.progress{height:8px;border-radius:20px;background:#263a4d;overflow:hidden;margin:13px 0}
+.progress>div{height:100%;width:100%;background:linear-gradient(90deg,#56dbe9,#ffd36b);transition:width .6s linear}
+footer{text-align:center;padding:18px;color:#71869a;font-size:11px;letter-spacing:1px}
+.guide-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);gap:16px}
+.guide-panel{background:linear-gradient(145deg,#102a40,#0a1a2a);border:1px solid #276178;border-radius:20px;padding:20px}
+.guide-panel h2{color:#c9f9ff}
+.radar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.radar-cell{min-height:100px;border:1px solid #2c536d;border-radius:13px;background:linear-gradient(145deg,#0c2031,#102b40);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;position:relative;color:#9cb7ca}
+.radar-cell .num{font-size:10px;opacity:.65}.radar-cell .direction{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.radar-cell.active{background:radial-gradient(circle,#fff0b5 0,#ffc94d 20%,#855d19 78%);border:2px solid #ffe49a;color:#271c08;box-shadow:0 0 28px #ffc94d75;animation:radarpulse 2.5s ease-in-out infinite}
+.radar-cell.active:after{content:"CIBLE";position:absolute;top:7px;right:9px;background:#34240c;color:#ffe5a0;border-radius:5px;padding:3px 5px;font-size:9px;font-weight:950;letter-spacing:1px}
+.radar-cell.active .num{opacity:.9}
+@keyframes radarpulse{50%{box-shadow:0 0 42px #ffc94d99}}
+.target-callout{padding:19px;border-radius:16px;background:#071724;border:1px solid #2c7180;margin-top:12px}
+.target-callout .direction-big{font-size:clamp(30px,5vw,48px);font-weight:950;color:#ffe08b;letter-spacing:-1px;margin:5px 0}
+.target-callout .hint{font-size:12px;color:#a8c4d2}
+.side-stack{display:flex;flex-direction:column;gap:13px}
+.instruction-card{background:#0b1a28;border:1px solid #28465e;border-radius:16px;padding:17px}
+.instruction-card strong{font-size:18px}
+.selection-display{border-radius:16px;padding:18px;background:#091724;border:1px dashed #47667d;min-height:100px}
+.selection-display .picked{font-size:26px;font-weight:950;color:#ffd36b;margin-top:7px}
+.guide-footer{font-size:12px;color:#9fb8c8;line-height:1.5}
+.operator-mode{background:radial-gradient(ellipse at 50% -10%,#332e12 0,#111108 50%,#060704 100%);--text:#fffef0}
+.operator-mode header{background:#090a04eF;border-color:#514923}
+.operator-mode .brand span{color:#ffe45c}
+.operator-mode .timer{background:#151306;border-color:#8d782a;color:#fff06a;box-shadow:0 0 23px #fff06a20}
+.operator-mode .panel{background:linear-gradient(150deg,#1d1b0e,#0d0e08);border-color:#5a4d1d;box-shadow:0 18px 55px #0009}
+.operator-mode .eyebrow{color:#ffe65f}
+.operator-mode h1,.operator-mode h2{color:#fffde8}
+.operator-mode p{color:#e2dfc8}
+.operator-mode .badge{background:#28220b;border-color:#87742a;color:#fff18a}
+.operator-shell{max-width:880px;margin:0 auto}
+.operator-banner{padding:20px;border-radius:18px;background:#101006;border:2px solid #796820;text-align:center}
+.operator-banner .listening{font-size:clamp(25px,4vw,42px);font-weight:950;letter-spacing:-1px;color:#fff36c;margin:8px 0}
+.operator-banner p{font-size:16px}
+.operator-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.operator-stat{padding:13px;border:1px solid #635520;background:#100f06;border-radius:13px;text-align:center}
+.operator-stat span{display:block;color:#d9ce89;font-size:10px;font-weight:900;letter-spacing:1.4px}
+.operator-stat strong{display:block;font-size:25px;color:#fff36c;margin-top:5px}
+.operator-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0}
+.zone-button{min-height:120px;border:2px solid #8a7827;border-radius:17px;background:linear-gradient(145deg,#26220c,#151506);color:#fff9ce;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;box-shadow:inset 0 1px #fff2}
+.zone-button .key{font-size:11px;color:#d7c76d;font-weight:900}
+.zone-button .arrow{font-size:clamp(27px,4vw,38px);line-height:1}
+.zone-button .zone-label{font-size:clamp(11px,1.5vw,14px);font-weight:950;letter-spacing:.4px;text-transform:uppercase}
+.zone-button.selected{background:linear-gradient(145deg,#fff078,#c0a72b);color:#171300;border-color:#fff7a7;box-shadow:0 0 26px #fff07865}
+.zone-button.selected .key{color:#3a310b}
+.confirm-btn{width:100%;min-height:74px;border-radius:17px;background:linear-gradient(135deg,#57e39a,#1c9a60);border:2px solid #c5ffdd;color:#062416;font-size:clamp(20px,3vw,26px);font-weight:1000;letter-spacing:.8px;box-shadow:0 8px 30px #57e39a25}
+.confirm-btn:disabled{background:#343626;color:#99977e;border-color:#55533e;box-shadow:none}
+.accessibility-tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.accessibility-tools .btn{flex:1;min-width:190px;background:#27230c;border-color:#89752c;color:#fff2a1}
+.live-status{min-height:60px;border-radius:14px;background:#090a04;border:1px solid #6f6123;padding:14px;margin-top:13px;color:#fff2a1;font-size:15px;font-weight:800}
+.guide-mode .role-help{color:#a7c7d7}
+@media(max-width:760px){.guide-layout{grid-template-columns:1fr}.player-list{grid-template-columns:1fr}.radar-cell{min-height:78px}.operator-pad{gap:7px}.zone-button{min-height:100px;padding:8px 2px}.zone-button .zone-label{font-size:10px}}
+@media(max-width:440px){header{padding:13px}.brand{letter-spacing:2px}.brand-sub{font-size:8px}.timer{padding:8px 10px}.panel{padding:15px;border-radius:17px}.stats{gap:6px}.stat{padding:10px}.operator-pad{gap:6px}.zone-button{min-height:91px;border-radius:12px}.zone-button .arrow{font-size:27px}.zone-button .zone-label{font-size:9px}.radar{gap:5px}.radar-cell{min-height:72px}.radar-cell .direction{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body>
+<body class="guide-mode">
 <header>
- <div><div class="logo">PROTOCOLE <span>ZÉRO</span></div><div class="tag">CELLULE DE CRISE · DÉFI COLLECTIF</div></div>
+ <div><div class="brand">PROTOCOLE <span>ZÉRO</span></div><div class="brand-sub">DUO DE CRISE · COMMUNICATION SOUS PRESSION</div></div>
  <div id="timer" class="timer">05:00</div>
 </header>
 <main>
 <section id="home" class="panel">
- <div class="eyebrow">Accès à la cellule</div>
- <h1>Une équipe. Cinq minutes. Un maximum de points.</h1>
- <p>Créez un salon et partagez son code avec votre équipe. Chaque membre rejoint la partie depuis son appareil. Vous jouez ensemble pour obtenir le meilleur score.</p>
+ <div class="eyebrow">Accès à la cellule de crise</div>
+ <h1>Un guide. Un opérateur. Une seule mission.</h1>
+ <p>Le guide voit le radar et transmet la position de la cible à voix haute. L'opérateur ne voit jamais la cible : il écoute, choisit une zone et confirme. Votre équipe a cinq minutes pour neutraliser un maximum de balises.</p>
  <div class="grid">
-  <div class="card"><h2>Créer un salon</h2><label for="createName">Pseudo</label><input id="createName" maxlength="18" placeholder="Ton pseudo"><button class="primary" style="width:100%;margin-top:10px" id="createBtn">CRÉER UN SALON</button></div>
-  <div class="card"><h2>Rejoindre un salon</h2><label for="joinName">Pseudo</label><input id="joinName" maxlength="18" placeholder="Ton pseudo"><label for="roomCode" style="display:block;margin-top:10px">Code du salon</label><input id="roomCode" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase"><button class="good" style="width:100%;margin-top:10px" id="joinBtn">REJOINDRE</button></div>
+  <div class="card">
+   <div class="eyebrow">Poste 01 · Guide</div><h2>Créer un salon</h2>
+   <p class="small">Tu recevras le radar et les informations à transmettre.</p>
+   <label for="createName">Ton pseudo</label><input id="createName" maxlength="18" placeholder="Nom du guide" autocomplete="nickname">
+   <button id="createBtn" class="btn btn-primary wide">CRÉER LE SALON</button>
+  </div>
+  <div class="card">
+   <div class="eyebrow">Poste 02 · Opérateur</div><h2>Rejoindre un salon</h2>
+   <p class="small">Tu recevras un pavé de commandes accessible, sans voir le radar.</p>
+   <label for="joinName">Ton pseudo</label><input id="joinName" maxlength="18" placeholder="Nom de l'opérateur" autocomplete="nickname">
+   <label for="roomCode">Code du salon</label><input id="roomCode" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase">
+   <button id="joinBtn" class="btn btn-cyan wide">REJOINDRE LE GUIDE</button>
+  </div>
  </div>
- <div class="note"><b>Règle d'équipe :</b> une seule personne pilote à la fois. Le pilote change automatiquement toutes les minutes. Les autres membres observent, annoncent les cibles spéciales et aident à garder le rythme.</div>
- <div id="homeError" class="error hidden"></div>
+ <div class="note"><b>Important :</b> il faut exactement deux personnes. Le créateur est toujours le guide ; la personne qui rejoint est l'opérateur. Aucun mode à trois joueurs.</div>
+ <div id="homeError" class="error hidden" role="alert"></div>
 </section>
+
 <section id="lobby" class="panel hidden">
- <div class="eyebrow">Salle d'attente</div>
- <div class="row between"><h1>Salon <span id="roomLabel" style="color:var(--cyan)"></span></h1><button id="copyBtn">COPIER LE CODE</button></div>
- <p id="lobbyMessage">En attente des joueurs…</p>
- <div id="players" class="players"></div>
- <label for="teamSize">Taille de l'équipe</label>
- <select id="teamSize"><option value="2">2 joueurs</option><option value="3" selected>3 joueurs</option></select>
- <p class="muted">Tout le monde voit la même partie et partage le même score. Le pilote change chaque minute pour que chacun puisse jouer.</p>
- <button class="primary" id="startBtn">LANCER LE DÉFI</button> <button id="leaveBtn">QUITTER</button>
- <div id="lobbyError" class="error hidden"></div>
+ <div class="eyebrow">Salle de préparation</div>
+ <div class="row between"><h1>Salon <span id="roomLabel" style="color:#65e8f2"></span></h1><button id="copyBtn" class="btn">COPIER LE CODE</button></div>
+ <p id="lobbyMessage">En attente du deuxième membre…</p>
+ <div id="players" class="player-list"></div>
+ <div class="note">Le guide garde son radar privé. L'opérateur n'aura que les commandes de direction et les annonces vocales. Parlez-vous : aucune messagerie ne remplace les consignes orales.</div>
+ <button id="startBtn" class="btn btn-primary" disabled>LANCER LA MISSION · 5:00</button>
+ <button id="leaveBtn" class="btn">QUITTER LE SALON</button>
+ <div id="lobbyError" class="error hidden" role="alert"></div>
 </section>
+
 <section id="game" class="hidden">
- <div class="panel">
-  <div class="row between"><div><div class="eyebrow">Défi collectif · 5 minutes</div><span class="muted" id="gameRoom"></span></div><span class="badge" id="teamBadge">ÉQUIPE</span></div>
-  <div class="hud">
-   <div class="hudbox"><small>Score commun</small><strong id="score">0</strong></div>
-   <div class="hudbox"><small>Cibles touchées</small><strong id="hits">0</strong></div>
-   <div class="hudbox"><small>Série actuelle</small><strong id="streak">0</strong></div>
+ <div id="guideScreen" class="panel hidden">
+  <div class="row between"><div><div class="eyebrow">Poste du guide · radar tactique</div><h1 style="font-size:clamp(27px,4vw,40px)">Tu es les yeux de l'équipe.</h1></div><span class="badge">RADAR PRIVÉ</span></div>
+  <p class="role-help">Observe la balise lumineuse. Donne sa position clairement à ton partenaire : haut, milieu ou bas, puis gauche, centre ou droite. L'opérateur choisit la case que tu annonces.</p>
+  <div class="guide-layout">
+   <div class="guide-panel">
+    <div class="row between"><h2>Radar de localisation</h2><span class="badge">3 × 3 SECTEURS</span></div>
+    <div id="radar" class="radar" aria-label="Radar avec la position de la cible"></div>
+    <div class="target-callout">
+     <div class="eyebrow">Consigne à transmettre à voix haute</div>
+     <div id="targetDirection" class="direction-big">EN ATTENTE…</div>
+     <div class="hint" id="targetSentence">Observe le radar et prépare ton indication.</div>
+    </div>
+   </div>
+   <div class="side-stack">
+    <div class="instruction-card">
+     <div class="eyebrow">Procédure de guidage</div>
+     <p><strong>1.</strong> Annonce la zone sans précipiter ton partenaire.</p>
+     <p><strong>2.</strong> Attends qu'il sélectionne une case.</p>
+     <p><strong>3.</strong> Vérifie sa sélection sur ton écran. S'il se trompe, reformule calmement.</p>
+    </div>
+    <div class="selection-display">
+     <div class="eyebrow">Choix de l'opérateur</div>
+     <div id="guideSelection" class="picked">AUCUN CHOIX</div>
+     <p id="guideFeedback" class="small">La sélection apparaîtra ici.</p>
+    </div>
+    <div class="instruction-card">
+     <div class="eyebrow">Score de l'équipe</div>
+     <div class="stats">
+      <div class="stat"><span>Points</span><strong id="guideScore">0</strong></div>
+      <div class="stat"><span>Réussites</span><strong id="guideHits">0</strong></div>
+      <div class="stat"><span>Erreurs</span><strong id="guideMisses">0</strong></div>
+     </div>
+    </div>
+   </div>
   </div>
-  <div class="progress"><div id="timeBar"></div></div>
-  <div class="row between"><div class="pilot" id="pilotInfo">Pilote : —</div><span class="badge" id="comboInfo">COMBO INACTIF</span></div>
-  <p id="gameInstruction">Repérez et touchez les cibles.</p>
-  <div class="arena" id="arena" aria-label="Zone de cibles"></div>
-  <div class="legend">
-   <span>● Cible normale : +1</span><span>✦ Dorée : +3</span><span>◷ Chrono : +5 sec</span><span>✖ Virus : −2 et −5 sec</span>
-  </div>
-  <div id="feedback" class="feedback"></div>
+  <div class="progress"><div id="guideTimeBar"></div></div>
+  <p class="guide-footer">Le guide n'a aucun bouton de tir : il observe, communique et aide son partenaire à réussir. La cible reste en place jusqu'à sa neutralisation. Il n'y a pas de pénalité de temps en cas d'erreur.</p>
  </div>
- <div class="panel"><div class="eyebrow">Statistiques de l'équipe</div><div id="gamePlayers" class="stats"></div></div>
+
+ <div id="operatorScreen" class="panel hidden">
+  <div class="operator-shell">
+   <div class="eyebrow">Poste de l'opérateur · interface sans radar</div>
+   <div class="operator-banner">
+    <div class="badge">ÉCOUTE TON GUIDE</div>
+    <div class="listening">Tu es les mains de l'équipe.</div>
+    <p>Ton guide voit la cible. Écoute sa direction, puis sélectionne la zone qu'il t'indique. Tu n'as pas besoin de te dépêcher : la cible attend ta réponse.</p>
+   </div>
+   <div class="operator-stats">
+    <div class="operator-stat"><span>SCORE COMMUN</span><strong id="operatorScore">0</strong></div>
+    <div class="operator-stat"><span>CIBLES NEUTRALISÉES</span><strong id="operatorHits">0</strong></div>
+   </div>
+   <h2 style="margin-top:19px">Quelle zone ton guide a-t-il annoncée ?</h2>
+   <p class="small">Choisis une seule zone. Tu peux utiliser les boutons, le lecteur d'écran ou les touches 1 à 9 du clavier.</p>
+   <div id="operatorPad" class="operator-pad" aria-label="Pavé de sélection des neuf zones"></div>
+   <button id="confirmBtn" class="confirm-btn" disabled>CONFIRMER LA ZONE</button>
+   <div id="operatorStatus" class="live-status" role="status" aria-live="polite" aria-atomic="true">En attente des consignes du guide.</div>
+   <div class="accessibility-tools">
+    <button id="voiceBtn" class="btn" type="button">ACTIVER LES ANNONCES VOCALES</button>
+    <button id="repeatBtn" class="btn" type="button">RÉPÉTER LES CONSIGNES</button>
+    <button id="zonesBtn" class="btn" type="button">ÉNONCER LES 9 ZONES</button>
+   </div>
+   <div class="progress"><div id="operatorTimeBar"></div></div>
+   <p class="small">Le radar et la position de la cible ne sont jamais affichés sur cet écran. Une erreur ne retire aucun point et ne fait pas perdre de temps : demande une précision et réessaie.</p>
+  </div>
+ </div>
 </section>
+
 <section id="finished" class="panel hidden">
- <div class="eyebrow">Compte rendu de mission</div>
- <h1 id="finishTitle">DÉFI TERMINÉ</h1>
+ <div class="eyebrow">Rapport de mission</div>
+ <h1 id="finishTitle">MISSION TERMINÉE</h1>
  <p id="finishText"></p>
  <div id="finalStats" class="stats"></div>
- <button class="primary" id="homeBtn">RETOUR À L'ACCUEIL</button>
+ <p class="muted">Débrief conseillé : qu'est-ce qui a rendu les consignes faciles à comprendre ? Qu'auriez-vous pu faire pour éviter les erreurs ?</p>
+ <button id="homeBtn" class="btn btn-primary">RETOUR À L'ACCUEIL</button>
 </section>
 </main>
-<footer>PROTOCOLE ZÉRO · BUT 1 Informatique</footer>
+<footer>PROTOCOLE ZÉRO · BUT 1 INFORMATIQUE · DUO DE COORDINATION</footer>
+
 <script>
 const SUPABASE_URL='https://qnexfjoucasefjaqxtef.supabase.co';
 const SUPABASE_KEY='sb_publishable_BG5T0dltVy9ws2ROd-mSxQ_kFoDvqFB';
 const $=id=>document.getElementById(id);
 const uid=localStorage.getItem('pz_uid')||crypto.randomUUID();
 localStorage.setItem('pz_uid',uid);
-let client,channel,room='',name='',isHost=false,players={},gameState=null,timerHandle=null,targetHandle=null;
+const zones=[
+ {name:'haut gauche',label:'Haut gauche',arrow:'↖',key:'1'},
+ {name:'haut centre',label:'Haut centre',arrow:'↑',key:'2'},
+ {name:'haut droite',label:'Haut droite',arrow:'↗',key:'3'},
+ {name:'milieu gauche',label:'Milieu gauche',arrow:'←',key:'4'},
+ {name:'centre',label:'Centre',arrow:'●',key:'5'},
+ {name:'milieu droite',label:'Milieu droite',arrow:'→',key:'6'},
+ {name:'bas gauche',label:'Bas gauche',arrow:'↙',key:'7'},
+ {name:'bas centre',label:'Bas centre',arrow:'↓',key:'8'},
+ {name:'bas droite',label:'Bas droite',arrow:'↘',key:'9'}
+];
+let client=null,channel=null,room='',name='',isHost=false,players={},gameState=null;
+let secretTargetIndex=-1,previousTargetIndex=-1,hostTimer=null,localSelection=null,voiceEnabled=false,lastSpokenFeedback='';
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
-function broadcast(event,payload){if(channel)channel.send({type:'broadcast',event,payload})}
 function show(id){['home','lobby','game','finished'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function setError(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}
 function hideError(id){$(id).classList.add('hidden')}
+function send(event,payload){if(channel)channel.send({type:'broadcast',event:event,payload:payload})}
+function roster(){return Object.values(players).sort((a,b)=>(a.host===b.host?0:(a.host?-1:1)))}
+function operatorId(){const p=Object.values(players).find(x=>!x.host);return p?p.id:''}
+function renderPlayers(){
+ const list=roster();
+ $('players').innerHTML=list.map(p=>'<div class="player-card '+(p.host?'guide':'operator')+'"><div class="role-tag">'+(p.host?'POSTE 01 · GUIDE':'POSTE 02 · OPÉRATEUR')+'</div><div class="role-name">'+esc(p.name)+'</div><div class="small">'+(p.host?'Radar et consignes':'Pavé de commandes sans radar')+'</div></div>').join('');
+ $('lobbyMessage').textContent=list.length===1?'Le guide est prêt. Invite ton partenaire avec le code du salon.':list.length===2?'Les deux postes sont connectés. Vous pouvez lancer la mission.':'En attente du guide…';
+ $('startBtn').disabled=!isHost||list.length!==2;
+}
 function readPresence(){
  players={};
- Object.values(channel.presenceState()).flat().forEach(p=>{if(p.id)players[p.id]=p});
+ Object.values(channel.presenceState()).flat().forEach(p=>{if(p.id)players[p.id]={id:p.id,name:p.name||'Joueur',host:!!p.host}});
  renderPlayers();
- if(isHost)sendLobby();
-}
-function sendLobby(){broadcast('lobby',{players:Object.values(players),teamSize:+$('teamSize').value})}
-function renderPlayers(){
- const list=Object.values(players);
- $('players').innerHTML=list.map(p=>'<div class="player"><b>'+esc(p.name)+'</b><div class="status">● En ligne</div></div>').join('')||'<p class="muted">En attente…</p>';
- $('lobbyMessage').textContent=list.length+' joueur(s) connecté(s)';
- $('startBtn').disabled=!isHost||list.length!==+$('teamSize').value;
- $('teamSize').disabled=!isHost;
 }
 async function connect(n,code,host){
  name=n;room=code;isHost=host;
  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  channel=client.channel('pz-room-'+room,{config:{presence:{key:uid},broadcast:{self:false}}});
  channel.on('presence',{event:'sync'},readPresence);
- channel.on('broadcast',{event:'lobby'},p=>{
-  if(!isHost){players={};(p.payload.players||[]).forEach(x=>players[x.id]=x);$('teamSize').value=p.payload.teamSize;renderPlayers()}
- });
  channel.on('broadcast',{event:'start'},p=>{
   gameState=p.payload;
+  localSelection=null;
   show('game');
   renderGame();
   updateTimer(gameState.timeLeft);
+  if(!isHost){speak('La mission commence. Écoute ton guide. Demande-lui la position de la cible.');}
  });
  channel.on('broadcast',{event:'state'},p=>{
-  if(!isHost){gameState=p.payload;renderGame();updateTimer(gameState.timeLeft)}
+  gameState=p.payload;
+  if(!isHost){
+   localSelection=gameState.selectedIndex;
+   renderGame();
+   if(gameState.feedback&&gameState.feedback!==lastSpokenFeedback){lastSpokenFeedback=gameState.feedback;speak(gameState.feedback)}
+  }else renderGame();
  });
- channel.on('broadcast',{event:'action'},p=>{if(isHost)handleHit(p.payload)});
+ channel.on('broadcast',{event:'tick'},p=>{
+  if(gameState){gameState.timeLeft=p.payload.timeLeft;updateTimer(gameState.timeLeft);updateProgress()}
+ });
+ channel.on('broadcast',{event:'action'},p=>{if(isHost)handleAction(p.payload)});
  channel.on('broadcast',{event:'finish'},p=>showFinished(p.payload));
+ channel.on('broadcast',{event:'lobby'},p=>{if(!isHost){players={};(p.payload.players||[]).forEach(x=>players[x.id]=x);renderPlayers()}});
  await new Promise((resolve,reject)=>{
   let done=false;
   const timeout=setTimeout(()=>{if(!done){done=true;reject(Error('Connexion impossible. Réessaie dans quelques instants.'))}},10000);
   channel.subscribe(async status=>{
    if(status==='SUBSCRIBED'&&!done){
     done=true;clearTimeout(timeout);
-    await channel.track({id:uid,name:name});
+    const current=Object.values(channel.presenceState()).flat();
+    if(!host&&current.length>=2&&!current.some(p=>p.id===uid)){
+     await channel.unsubscribe();
+     reject(Error('Ce salon est complet : il faut exactement deux joueurs.'));
+     return;
+    }
+    await channel.track({id:uid,name:name,host:isHost});
     $('roomLabel').textContent=room;
-    $('gameRoom').textContent='SALON '+room;
     show('lobby');
-    readPresence();
     resolve();
    }
    if((status==='CHANNEL_ERROR'||status==='TIMED_OUT')&&!done){done=true;clearTimeout(timeout);reject(Error('Le service multijoueur ne répond pas.'))}
@@ -181,8 +319,7 @@ async function connect(n,code,host){
 $('createBtn').onclick=async()=>{
  hideError('homeError');
  try{
-  const n=$('createName').value.trim();
-  if(!n)throw Error('Entre un pseudo.');
+  const n=$('createName').value.trim();if(!n)throw Error('Entre ton pseudo.');
   const code=Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
   await connect(n,code,true);
  }catch(e){setError('homeError',e.message)}
@@ -191,154 +328,164 @@ $('joinBtn').onclick=async()=>{
  hideError('homeError');
  try{
   const n=$('joinName').value.trim(),code=$('roomCode').value.trim().toUpperCase();
-  if(!n||code.length!==5)throw Error('Entre un pseudo et un code de 5 caractères.');
+  if(!n||code.length!==5)throw Error('Entre un pseudo et un code de cinq caractères.');
   await connect(n,code,false);
  }catch(e){setError('homeError',e.message)}
 };
-$('teamSize').onchange=()=>{if(isHost){sendLobby();renderPlayers()}};
-$('copyBtn').onclick=()=>navigator.clipboard?.writeText(room).then(()=>alert('Code copié : '+room)).catch(()=>alert('Code du salon : '+room));
+$('copyBtn').onclick=()=>{
+ if(!navigator.clipboard){alert('Code du salon : '+room);return}
+ navigator.clipboard.writeText(room).then(()=>alert('Code copié : '+room)).catch(()=>alert('Code du salon : '+room));
+};
 $('leaveBtn').onclick=()=>location.reload();
-function makeTarget(){
- const roll=Math.random();
- let type='normal';
- if(roll<0.13)type='gold';
- else if(roll<0.23)type='chrono';
- else if(roll<0.32)type='virus';
- return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),type:type,x:8+Math.random()*84,y:12+Math.random()*76,expiresAt:Date.now()+1550};
+function randomTarget(){
+ let next=Math.floor(Math.random()*9);
+ if(previousTargetIndex>=0&&next===previousTargetIndex)next=(next+1+Math.floor(Math.random()*8))%9;
+ previousTargetIndex=next;secretTargetIndex=next;
 }
+function publicState(){return JSON.parse(JSON.stringify(gameState))}
 function startGame(){
- const roster=Object.values(players);
- if(roster.length!==+$('teamSize').value){setError('lobbyError','Il faut exactement '+$('teamSize').value+' joueurs connectés.');return}
- gameState={
-  running:true,timeLeft:300,elapsedSec:0,score:0,hits:0,misses:0,streak:0,bestStreak:0,comboLeft:0,
-  roster:roster.map(p=>({id:p.id,name:p.name,hits:0,points:0})),
-  turnOrder:shuffle(roster.map(p=>p.id)),target:makeTarget(),feedback:'Le défi commence ! Communiquez et faites tourner le pilote.',
-  lastHitBy:''
- };
- broadcast('start',gameState);
+ const list=roster();
+ if(list.length!==2){setError('lobbyError','Il faut exactement deux joueurs connectés.');return}
+ if(!isHost)return;
+ gameState={running:true,timeLeft:300,score:0,hits:0,misses:0,streak:0,bestStreak:0,selectedIndex:null,feedback:'La mission commence. Le guide annonce une direction ; l’opérateur choisit puis confirme.',startedAt:Date.now()};
+ randomTarget();
+ send('start',publicState());
  show('game');renderGame();updateTimer(300);
- clearInterval(timerHandle);clearInterval(targetHandle);
- timerHandle=setInterval(()=>{
+ clearInterval(hostTimer);
+ hostTimer=setInterval(()=>{
   if(!gameState||!gameState.running)return;
-  gameState.elapsedSec++;
   gameState.timeLeft=Math.max(0,gameState.timeLeft-1);
-  if(gameState.comboLeft>0)gameState.comboLeft--;
-  updateTimer(gameState.timeLeft);
-  if(gameState.timeLeft<=0){finishGame();return}
-  sendState();
+  updateTimer(gameState.timeLeft);updateProgress();
+  send('tick',{timeLeft:gameState.timeLeft});
+  if(gameState.timeLeft<=0)finishGame();
  },1000);
- targetHandle=setInterval(()=>{
-  if(!gameState||!gameState.running)return;
-  if(Date.now()>=gameState.target.expiresAt){gameState.misses++;gameState.target=makeTarget();sendState()}
- },120);
 }
 $('startBtn').onclick=()=>{hideError('lobbyError');startGame()};
-function currentPilotId(){
- if(!gameState||!gameState.turnOrder.length)return '';
- const elapsed=gameState.elapsedSec||0;
- const turn=Math.floor(elapsed/50)%gameState.turnOrder.length;
- return gameState.turnOrder[turn];
-}
-function currentPilotName(){
- const person=gameState.roster.find(p=>p.id===currentPilotId());
- return person?person.name:'—';
-}
 function updateTimer(t){
  $('timer').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
  $('timer').classList.toggle('danger',t<=45);
 }
-function sendState(){broadcast('state',gameState);renderGame()}
-function requestHit(targetId){
- if(!gameState||!gameState.running||uid!==currentPilotId())return;
- const action={targetId:targetId,playerId:uid};
- if(isHost)handleHit(action);else broadcast('action',action);
+function updateProgress(){
+ if(!gameState)return;
+ const percent=Math.max(0,Math.min(100,gameState.timeLeft/300*100));
+ if($('guideTimeBar'))$('guideTimeBar').style.width=percent+'%';
+ if($('operatorTimeBar'))$('operatorTimeBar').style.width=percent+'%';
 }
-function handleHit(action){
- if(!gameState||!gameState.running||action.playerId!==currentPilotId()||action.targetId!==gameState.target.id)return;
- const target=gameState.target;
- const player=gameState.roster.find(p=>p.id===action.playerId);
- if(!player)return;
- let message='',points=0;
- if(target.type==='virus'){
-  gameState.score=Math.max(0,gameState.score-2);
-  gameState.timeLeft=Math.max(0,gameState.timeLeft-5);
-  gameState.streak=0;
-  message='Virus touché ! −2 points et −5 secondes. Reprenez votre coordination.';
- }else{
-  points=target.type==='gold'?3:1;
-  if(gameState.comboLeft>0)points*=2;
-  gameState.score+=points;
-  gameState.hits++;
-  gameState.streak++;
-  player.hits++;
-  player.points+=points;
-  if(target.type==='chrono'){
-   gameState.timeLeft=Math.min(330,gameState.timeLeft+5);
-   message='Bonus chrono ! +'+points+' point(s) et +5 secondes.';
-  }else if(target.type==='gold'){
-   message='Cible dorée ! +'+points+' points.';
-  }else{
-   message='Bien joué ! +'+points+' point(s).';
-  }
-  if(gameState.streak>gameState.bestStreak)gameState.bestStreak=gameState.streak;
-  if(gameState.streak>0&&gameState.streak%5===0){
-   gameState.comboLeft=8;
-   message+=' COMBO ×2 ACTIVÉ pendant 8 secondes !';
-  }
- }
- gameState.lastHitBy=player.name;
- gameState.feedback=message;
- gameState.target=makeTarget();
- if(gameState.timeLeft<=0){finishGame();return}
- sendState();
+function renderGuide(){
+ const target=zones[secretTargetIndex]||zones[0];
+ $('radar').innerHTML=zones.map((z,i)=>'<div class="radar-cell '+(i===secretTargetIndex?'active':'')+'"><span class="num">ZONE '+z.key+'</span><span style="font-size:26px">'+(i===secretTargetIndex?'✦':'·')+'</span><span class="direction">'+z.label+'</span></div>').join('');
+ $('targetDirection').textContent=target.label.toUpperCase();
+ $('targetSentence').textContent='Dis à ton partenaire : « La cible est '+target.name+'. »';
+ $('guideSelection').textContent=gameState.selectedIndex===null?'AUCUN CHOIX':zones[gameState.selectedIndex].label.toUpperCase();
+ $('guideFeedback').textContent=gameState.feedback||'En attente de la sélection de l’opérateur.';
+ $('guideScore').textContent=gameState.score;
+ $('guideHits').textContent=gameState.hits;
+ $('guideMisses').textContent=gameState.misses;
+}
+function buildOperatorPad(){
+ $('operatorPad').innerHTML=zones.map((z,i)=>'<button type="button" class="zone-button" data-zone="'+i+'" aria-label="Zone '+z.label+', touche '+z.key+'" aria-pressed="false"><span class="key">TOUCHE '+z.key+'</span><span class="arrow" aria-hidden="true">'+z.arrow+'</span><span class="zone-label">'+z.label+'</span></button>').join('');
+ $('operatorPad').querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>selectZone(Number(b.dataset.zone)));
+}
+function renderOperator(){
+ $('operatorScore').textContent=gameState.score;
+ $('operatorHits').textContent=gameState.hits;
+ $('confirmBtn').disabled=localSelection===null;
+ $('operatorPad').querySelectorAll('[data-zone]').forEach(b=>{
+  const selected=Number(b.dataset.zone)===localSelection;
+  b.classList.toggle('selected',selected);
+  b.setAttribute('aria-pressed',selected?'true':'false');
+ });
+ if(gameState.feedback&&gameState.feedback!==lastSpokenFeedback)$('operatorStatus').textContent=gameState.feedback;
 }
 function renderGame(){
  if(!gameState)return;
- updateTimer(gameState.timeLeft);
- $('score').textContent=gameState.score;
- $('hits').textContent=gameState.hits;
- $('streak').textContent=gameState.streak;
- $('timeBar').style.width=(Math.min(100,gameState.timeLeft/300*100))+'%';
- $('pilotInfo').textContent='Pilote actuel : '+currentPilotName();
- const remaining=50-((gameState.elapsedSec||0)%50);
- $('teamBadge').textContent=gameState.roster.length+' JOUEURS';
- $('comboInfo').textContent=gameState.comboLeft>0?'COMBO ×2 · '+gameState.comboLeft+'s':'COMBO INACTIF';
- const isPilot=uid===currentPilotId();
- $('gameInstruction').textContent=isPilot?'C’est ton tour : clique sur les cibles avant qu’elles disparaissent !':'Tu es en soutien : repère les cibles, annonce leur type et prépare le prochain pilote ('+remaining+' s avant le relais).';
- $('feedback').innerHTML=gameState.feedback?'<div class="'+(gameState.feedback.indexOf('Virus')>=0?'note':'success')+'">'+esc(gameState.feedback)+'</div>':'';
- const a=$('arena');
- const t=gameState.target;
- const symbol={normal:'●',gold:'✦',chrono:'◷',virus:'✖'}[t.type]||'●';
- const targetButton=document.createElement('button');
- targetButton.className='target '+t.type+(isPilot?'':' disabled');
- targetButton.textContent=symbol;
- targetButton.title=isPilot?'Cliquer pour toucher la cible':'Attends ton tour de pilote';
- targetButton.style.left=t.x+'%';
- targetButton.style.top=t.y+'%';
- targetButton.disabled=!isPilot;
- targetButton.onclick=()=>requestHit(t.id);
- a.replaceChildren(targetButton);
- $('gamePlayers').innerHTML=gameState.roster.map(p=>{
-  const active=p.id===currentPilotId();
-  return '<div class="stat"><b>'+esc(p.name)+(active?' · PILOTE':'')+'</b><div class="muted">'+p.hits+' cible(s) · '+p.points+' point(s)</div></div>';
- }).join('');
+ document.body.className=isHost?'guide-mode':'operator-mode';
+ $('guideScreen').classList.toggle('hidden',!isHost);
+ $('operatorScreen').classList.toggle('hidden',isHost);
+ updateTimer(gameState.timeLeft);updateProgress();
+ if(isHost)renderGuide();else renderOperator();
 }
+function selectZone(index){
+ if(isHost||!gameState||!gameState.running||index<0||index>8)return;
+ localSelection=index;gameState.selectedIndex=index;renderOperator();
+ $('operatorStatus').textContent='Zone choisie : '+zones[index].label+'. Appuie sur confirmer quand tu es prêt.';
+ speak('Zone choisie : '+zones[index].label+'. Appuie sur confirmer quand tu es prêt.');
+ send('action',{kind:'select',index:index,playerId:uid});
+}
+$('confirmBtn').onclick=()=>{
+ if(isHost||localSelection===null||!gameState||!gameState.running)return;
+ send('action',{kind:'shot',index:localSelection,playerId:uid});
+};
+function handleAction(action){
+ if(!gameState||!gameState.running||!action||action.playerId!==operatorId())return;
+ if(action.kind==='select'){
+  if(Number.isInteger(action.index)&&action.index>=0&&action.index<9){
+   gameState.selectedIndex=action.index;
+   gameState.feedback='L’opérateur a choisi : '+zones[action.index].label+'.';
+   send('state',publicState());renderGame();
+  }
+  return;
+ }
+ if(action.kind==='shot'){
+  if(!Number.isInteger(action.index)||action.index<0||action.index>8)return;
+  gameState.selectedIndex=null;
+  if(action.index===secretTargetIndex){
+   gameState.hits++;gameState.streak++;
+   let gain=1;
+   let extra='';
+   if(gameState.streak%5===0){gain+=3;extra=' Bonus de série : +3 points !';}
+   gameState.score+=gain;
+   if(gameState.streak>gameState.bestStreak)gameState.bestStreak=gameState.streak;
+   gameState.feedback='Cible neutralisée ! +'+gain+' point(s).'+extra+' Nouvelle cible : écoutez-vous et continuez.';
+   randomTarget();
+  }else{
+   gameState.misses++;gameState.streak=0;
+   gameState.feedback='Ce n’est pas la bonne zone. Aucun malus : le guide peut reformuler la consigne, puis l’opérateur réessaie.';
+  }
+  send('state',publicState());renderGame();
+ }
+}
+function speak(message){
+ if(!voiceEnabled||!('speechSynthesis' in window))return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(message);
+ utterance.lang='fr-FR';utterance.rate=.88;utterance.pitch=1;
+ window.speechSynthesis.speak(utterance);
+}
+$('voiceBtn').onclick=()=>{
+ if(!('speechSynthesis' in window)){
+  $('operatorStatus').textContent='Les annonces vocales ne sont pas disponibles sur ce navigateur. Le lecteur d’écran reste utilisable.';
+  return;
+ }
+ voiceEnabled=!voiceEnabled;
+ $('voiceBtn').textContent=voiceEnabled?'ANNONCES VOCALES : ACTIVÉES':'ACTIVER LES ANNONCES VOCALES';
+ if(voiceEnabled)speak('Annonces vocales activées. Écoute ton guide, choisis une zone, puis confirme.');
+ else window.speechSynthesis.cancel();
+};
+$('repeatBtn').onclick=()=>speak('Écoute la direction donnée par ton guide. Sélectionne une des neuf zones du pavé, puis appuie sur confirmer. La cible ne disparaît pas tant que tu ne l’as pas neutralisée.');
+$('zonesBtn').onclick=()=>speak('Les neuf zones, dans l’ordre du pavé. Un : haut gauche. Deux : haut centre. Trois : haut droite. Quatre : milieu gauche. Cinq : centre. Six : milieu droite. Sept : bas gauche. Huit : bas centre. Neuf : bas droite.');
+document.addEventListener('keydown',e=>{
+ if($('operatorScreen').classList.contains('hidden')||$('game').classList.contains('hidden'))return;
+ if(/^[1-9]$/.test(e.key)&&!e.repeat){selectZone(Number(e.key)-1)}
+ if(e.key==='Enter'&&localSelection!==null){$('confirmBtn').click()}
+});
 function finishGame(){
  if(!isHost||!gameState||!gameState.running)return;
- gameState.running=false;
- const result={score:gameState.score,hits:gameState.hits,misses:gameState.misses,bestStreak:gameState.bestStreak,roster:gameState.roster};
- broadcast('finish',result);
- showFinished(result);
+ gameState.running=false;clearInterval(hostTimer);
+ const result={score:gameState.score,hits:gameState.hits,misses:gameState.misses,bestStreak:gameState.bestStreak,accuracy:gameState.hits+gameState.misses?Math.round(gameState.hits/(gameState.hits+gameState.misses)*100):0};
+ send('finish',result);showFinished(result);
 }
 function showFinished(result){
- clearInterval(timerHandle);clearInterval(targetHandle);
- $('timer').textContent='00:00';$('timer').classList.add('danger');
- show('finished');
- $('finishTitle').textContent='DÉFI TERMINÉ';
- $('finishText').textContent='Votre équipe a marqué '+result.score+' point(s) en touchant '+result.hits+' cible(s). Meilleure série : '+result.bestStreak+'.';
- $('finalStats').innerHTML=(result.roster||[]).map(p=>'<div class="stat"><b>'+esc(p.name)+'</b><div class="muted">'+p.hits+' cible(s) · '+p.points+' point(s)</div></div>').join('');
+ clearInterval(hostTimer);
+ document.body.className=isHost?'guide-mode':'operator-mode';
+ updateTimer(0);show('finished');
+ $('finishTitle').textContent='MISSION TERMINÉE';
+ $('finishText').textContent='Votre duo a neutralisé '+result.hits+' cible(s) et obtenu '+result.score+' point(s) en cinq minutes.';
+ $('finalStats').innerHTML='<div class="stat"><span>Score</span><strong>'+result.score+'</strong></div><div class="stat"><span>Cibles réussies</span><strong>'+result.hits+'</strong></div><div class="stat"><span>Précision</span><strong>'+result.accuracy+'%</strong></div>';
+ if(!isHost)speak('Mission terminée. Votre équipe a marqué '+result.score+' points.');
 }
 $('homeBtn').onclick=()=>location.reload();
+buildOperatorPad();
 </script>
 </body>
 </html>
