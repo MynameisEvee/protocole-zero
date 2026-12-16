@@ -423,7 +423,7 @@ function makeSignal(){
 }
 function publicState(){
  return {
-  running:gameState.running,timeLeft:gameState.timeLeft,score:gameState.score,hits:gameState.hits,
+  running:gameState.running,roundId:gameState.roundId,timeLeft:gameState.timeLeft,score:gameState.score,hits:gameState.hits,
   misses:gameState.misses,bombsDefused:gameState.bombsDefused,bombsTriggered:gameState.bombsTriggered,
   streak:gameState.streak,bestStreak:gameState.bestStreak,comboLeft:gameState.comboLeft,
   selectedIndex:gameState.selectedIndex,waiting:gameState.waiting,feedback:gameState.feedback
@@ -433,7 +433,7 @@ function startGame(){
  const list=sortedPlayers();
  if(list.length!==2){setError('lobbyError','Il faut exactement deux joueurs connectés.');return}
  if(!isHost||!operatorId()){setError('lobbyError','Le poste opérateur n’est pas encore connecté.');return}
- gameState={running:true,timeLeft:300,score:0,hits:0,misses:0,bombsDefused:0,bombsTriggered:0,streak:0,bestStreak:0,comboLeft:0,selectedIndex:null,waiting:false,feedback:'Mission lancée. Le guide annonce le type et la position du premier signal.'};
+ gameState={running:true,roundId:1,timeLeft:300,score:0,hits:0,misses:0,bombsDefused:0,bombsTriggered:0,streak:0,bestStreak:0,comboLeft:0,selectedIndex:null,waiting:false,feedback:'Mission lancée. Le guide annonce le type et la position du premier signal.'};
  currentSignal=makeSignal();localSelection=null;lastSpokenFeedback='';
  send('start',publicState());show('game');renderGame();updateTimer(300);
  clearInterval(hostTimer);clearTimeout(nextSignalTimer);
@@ -507,13 +507,13 @@ function selectZone(index){
  localSelection=index;renderOperator();
  $('operatorStatus').textContent='Zone choisie : '+zones[index].label+'. Écoute le guide et choisis ton action.';
  speak('Zone choisie : '+zones[index].label+'. Choisis ensuite neutraliser ou désamorcer.');
- send('action',{kind:'select',index:index,playerId:uid});
+ send('action',{kind:'select',index:index,roundId:gameState.roundId,playerId:uid});
 }
 $('hitBtn').onclick=()=>submitAction('hit');
 $('defuseBtn').onclick=()=>submitAction('defuse');
 function submitAction(action){
  if(isHost||!gameState||!gameState.running||gameState.waiting||localSelection===null)return;
- send('action',{kind:'resolve',index:localSelection,action:action,playerId:uid});
+ send('action',{kind:'resolve',index:localSelection,action:action,roundId:gameState.roundId,playerId:uid});
 }
 function finishRound(message){
  gameState.waiting=true;gameState.selectedIndex=null;gameState.feedback=message;
@@ -521,7 +521,7 @@ function finishRound(message){
  clearTimeout(nextSignalTimer);
  nextSignalTimer=setTimeout(()=>{
   if(!gameState||!gameState.running)return;
-  currentSignal=makeSignal();gameState.waiting=false;gameState.feedback='Nouveau signal disponible. Le guide peut annoncer la consigne.';
+  currentSignal=makeSignal();gameState.roundId++;gameState.waiting=false;gameState.feedback='Nouveau signal disponible. Le guide peut annoncer la consigne.';
   send('state',publicState());renderGame();
  },1900);
 }
@@ -566,7 +566,7 @@ function evaluateResolution(signal,chosenIndex,action,state){
  return {state:next,resolved:true};
 }
 function handleAction(action){
- if(!gameState||!gameState.running||!action||action.playerId!==operatorId()||gameState.waiting)return;
+ if(!gameState||!gameState.running||!action||action.playerId!==operatorId()||action.roundId!==gameState.roundId||gameState.waiting)return;
  if(action.kind==='select'){
   if(Number.isInteger(action.index)&&action.index>=0&&action.index<9){
    gameState.selectedIndex=action.index;gameState.feedback='L’opérateur a sélectionné : '+zones[action.index].label+'.';
