@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081523">
-<title>PROTOCOLE ZÉRO — Duo de crise</title>
+<title>PROTOCOLE ZÉRO — Cibles</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--bg:#081523;--panel:#102238;--line:#29465e;--text:#f2f7fb;--muted:#a9bac9;--cyan:#62e1ed;--gold:#ffd36b;--green:#73e8a7;--red:#ff6677;--violet:#c3a2ff}
@@ -155,31 +155,31 @@ footer{text-align:center;padding:17px;color:#71869a;font-size:10px;letter-spacin
  .accessibility-tools .btn{font-size:10px;min-height:46px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style>
+.target-arena{position:relative;width:100%;height:clamp(300px,48vw,480px);min-height:300px;overflow:hidden;border:1px solid #31546c;border-radius:18px;background:radial-gradient(ellipse at center,#17344a 0,#0a1927 72%);box-shadow:inset 0 0 45px #0008;touch-action:manipulation}.target-arena:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#6bd8ef12 1px,transparent 1px),linear-gradient(90deg,#6bd8ef12 1px,transparent 1px);background-size:32px 32px;pointer-events:none}.floating-target{position:absolute;display:grid;place-items:center;width:clamp(48px,8vw,68px);height:clamp(48px,8vw,68px);padding:0;border-radius:50%;transform:translate(-50%,-50%);font-size:27px;font-weight:950;box-shadow:0 0 22px currentColor;animation:targetPop .18s ease-out;border:3px solid currentColor;z-index:2}.floating-target.normal{background:radial-gradient(circle,#a7f4ff,#087eaa 72%);color:#d5fbff}.floating-target.gold{width:55px;height:55px;background:radial-gradient(circle,#fff7c5,#c18a19 72%);color:#fff1b0}.floating-target.chrono{background:radial-gradient(circle,#d4ffea,#168657 72%);color:#d5ffea}.floating-target.bonus{background:radial-gradient(circle,#eee3ff,#7953c8 72%);color:#f0e5ff}.floating-target.virus{background:radial-gradient(circle,#ffd7df,#a51f42 72%);color:#ffe0e6}@keyframes targetPop{from{opacity:0;scale:.35}to{opacity:1;scale:1}}@media(max-width:520px){.target-arena{height:390px}.floating-target{width:54px;height:54px}.floating-target.gold{width:47px;height:47px}}</style>
 </head>
 <body class="guide-mode">
 <header>
- <div><div class="brand">PROTOCOLE <span>ZÉRO</span></div><div class="brand-sub">DUO DE CRISE · COORDINATION</div></div>
+ <div><div class="brand">PROTOCOLE <span>ZÉRO</span></div><div class="brand-sub">DÉFI COLLECTIF · CIBLES</div></div>
  <div id="timer" class="timer" aria-label="Temps restant">05:00</div>
 </header>
 <main>
 <section id="home" class="panel">
  <div class="eyebrow">Accès à la cellule de crise</div>
- <h1>Un guide. Un opérateur. Une seule mission.</h1>
- <p>Le guide voit le radar et transmet la position ainsi que la nature du signal. L'opérateur écoute, choisit une zone et décide de neutraliser la cible ou de désamorcer une bombe. Cinq minutes pour faire le meilleur score possible.</p>
+ <h1>Deux joueurs. Cinq minutes. Un maximum de points.</h1>
+ <p>Les deux joueurs voient le même terrain. Des cibles apparaissent sans arrêt : cliquez dessus pour marquer des points, attrapez les bonus et évitez les virus. Coordonnez-vous pour battre votre record en cinq minutes.</p>
  <div class="grid">
   <div class="card">
-   <div class="eyebrow">Poste 01 · Guide</div><h2>Créer un salon</h2>
-   <p class="small">Tu recevras le radar, les bonus et les bombes à signaler.</p>
+   <div class="eyebrow">Joueur 1</div><h2>Créer un salon</h2>
+   <p class="small">Crée un salon et invite ton coéquipier.</p>
    <label for="createName">Ton pseudo</label><input id="createName" maxlength="18" placeholder="Nom du guide" autocomplete="nickname">
    <button id="createBtn" class="btn btn-primary wide">CRÉER LE SALON</button>
   </div>
   <div class="card">
-   <div class="eyebrow">Poste 02 · Opérateur</div><h2>Rejoindre un salon</h2>
-   <p class="small">Tu auras un grand pavé tactile, sans radar ni indication de cible.</p>
+   <div class="eyebrow">Joueur 2</div><h2>Rejoindre un salon</h2>
+   <p class="small">Entre le code du salon pour rejoindre la partie.</p>
    <label for="joinName">Ton pseudo</label><input id="joinName" maxlength="18" placeholder="Nom de l'opérateur" autocomplete="nickname">
    <label for="roomCode">Code du salon</label><input id="roomCode" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase">
-   <button id="joinBtn" class="btn btn-cyan wide">REJOINDRE LE GUIDE</button>
+   <button id="joinBtn" class="btn btn-cyan wide">REJOINDRE L’ÉQUIPE</button>
   </div>
  </div>
  <div class="note"><b>Pour jouer :</b> il faut exactement deux personnes. Le créateur est le guide ; la personne qui rejoint est l'opérateur. Sur téléphone, placez les appareils côte à côte ou communiquez à voix haute. Le poste opérateur ne montre jamais le radar.</div>
@@ -191,92 +191,19 @@ footer{text-align:center;padding:17px;color:#71869a;font-size:10px;letter-spacin
  <p id="lobbyMessage">En attente du deuxième membre…</p>
  <div id="players" class="player-list"></div>
  <div class="note">Le guide garde son radar privé. L'opérateur n'a que les commandes tactiles. Le guide doit annoncer clairement la zone et le type de signal : « cible dorée en haut à droite » ou « bombe au centre, désamorcer ».</div>
- <button id="startBtn" class="btn btn-primary" disabled>LANCER LA MISSION · 5:00</button>
+ <button id="startBtn" class="btn btn-primary" disabled>LANCER LE DÉFI · 5:00</button>
  <button id="leaveBtn" class="btn">QUITTER LE SALON</button>
  <div id="lobbyError" class="error hidden" role="alert"></div>
 </section>
 <section id="game" class="hidden">
- <div id="guideScreen" class="panel hidden">
-  <div class="row between"><div><div class="eyebrow">Poste du guide · radar tactique</div><h1 style="font-size:clamp(26px,4vw,39px)">Tu es les yeux de l'équipe.</h1></div><span class="badge">RADAR PRIVÉ</span></div>
-  <p class="role-help">Repère la case lumineuse. Annonce la position ET le type de signal. Le partenaire choisit ensuite l'action. Le signal reste affiché : prenez le temps de vous comprendre.</p>
-  <div class="guide-layout">
-   <div class="guide-panel">
-    <div class="row between"><h2>Radar de localisation</h2><span class="badge">3 × 3 SECTEURS</span></div>
-    <div id="radar" class="radar" aria-label="Radar réservé au guide"></div>
-    <div class="target-callout">
-     <div class="eyebrow">Consigne à transmettre à voix haute</div>
-     <div id="targetDirection" class="direction-big">EN ATTENTE…</div>
-     <div class="hint" id="targetSentence">Observe le radar et prépare ton indication.</div>
-    </div>
-    <div class="target-legend">
-     <div class="legend-item">● <b>Standard</b> · +1 point</div>
-     <div class="legend-item">✦ <b>Dorée</b> · +3 points</div>
-     <div class="legend-item">◷ <b>Chrono</b> · +5 secondes</div>
-     <div class="legend-item">✚ <b>Bonus</b> · +2 points</div>
-     <div class="legend-item">💣 <b>Bombe</b> · désamorcer</div>
-    </div>
-   </div>
-   <div class="side-stack">
-    <div class="instruction-card">
-     <div class="eyebrow">Protocole de guidage</div>
-     <p><strong>1.</strong> Annonce la nature du signal et sa zone.</p>
-     <p><strong>2.</strong> Attends la sélection de ton partenaire.</p>
-     <p><strong>3.</strong> Demande-lui de confirmer l'action : neutraliser ou désamorcer.</p>
-     <p><strong>4.</strong> En cas d'erreur, reformule calmement.</p>
-    </div>
-    <div class="selection-display">
-     <div class="eyebrow">Choix de l'opérateur</div>
-     <div id="guideSelection" class="picked">AUCUN CHOIX</div>
-     <p id="guideFeedback" class="small" aria-live="polite">La sélection apparaîtra ici.</p>
-    </div>
-    <div class="instruction-card">
-     <div class="eyebrow">Score de l'équipe</div>
-     <div class="stats">
-      <div class="stat"><span>Points</span><strong id="guideScore">0</strong></div>
-      <div class="stat"><span>Réussites</span><strong id="guideHits">0</strong></div>
-      <div class="stat"><span>Bombes</span><strong id="guideBombs">0</strong></div>
-     </div>
-     <p class="small" id="guideCombo">Série : 0 · Bonus combo prêt après 5 réussites.</p>
-    </div>
-   </div>
-  </div>
-  <div class="progress"><div id="guideTimeBar"></div></div>
-  <p class="guide-footer">Le signal reste en place jusqu'à une action valide. Il n'y a pas de course contre la disparition de la cible. Une mauvaise zone permet de recommencer sans pénalité ; seule une bombe activée par erreur coûte des points et du temps.</p>
- </div>
-
- <div id="operatorScreen" class="panel hidden">
-  <div class="operator-shell">
-   <div class="eyebrow">Poste de l'opérateur · interface sans radar</div>
-   <div class="operator-banner">
-    <div class="badge">ÉCOUTE TON GUIDE</div>
-    <div class="listening">Tu es les mains de l'équipe.</div>
-    <p>Écoute la zone et la nature du signal. Choisis l'une des neuf zones, puis appuie sur la bonne action. Prends ton temps : le signal ne disparaît pas.</p>
-   </div>
-   <div class="operator-stats">
-    <div class="operator-stat"><span>SCORE COMMUN</span><strong id="operatorScore">0</strong></div>
-    <div class="operator-stat"><span>RÉUSSITES</span><strong id="operatorHits">0</strong></div>
-    <div class="operator-stat"><span>BOMBES</span><strong id="operatorBombs">0</strong></div>
-   </div>
-   <h2 style="margin-top:17px">1. Choisis la zone annoncée</h2>
-   <p class="small">Les neuf grosses commandes sont utilisables au toucher ou avec un lecteur d'écran. Tu peux aussi utiliser les touches 1 à 9.</p>
-   <div id="operatorPad" class="operator-pad" aria-label="Pavé tactile de sélection des neuf zones"></div>
-   <h2 style="margin-top:13px">2. Choisis l'action annoncée</h2>
-   <div class="action-buttons">
-    <button id="hitBtn" class="action-btn action-hit" disabled>● NEUTRALISER</button>
-    <button id="defuseBtn" class="action-btn action-defuse" disabled>💣 DÉSAMORCER</button>
-   </div>
-   <div id="operatorStatus" class="live-status" role="status" aria-live="polite" aria-atomic="true">En attente des consignes du guide.</div>
-   <div class="accessibility-tools">
-    <button id="voiceBtn" class="btn" type="button">ACTIVER LES ANNONCES VOCALES</button>
-    <button id="repeatBtn" class="btn" type="button">RÉPÉTER LES CONSIGNES</button>
-    <button id="zonesBtn" class="btn" type="button">ÉNONCER LES 9 ZONES</button>
-    <button id="soundBtn" class="btn" type="button">ACTIVER LES SONS</button>
-   </div>
-   <div class="progress"><div id="operatorTimeBar"></div></div>
-   <p class="small">Ton écran ne montre pas le radar ni la réponse attendue. Le guide doit te dire où se trouve le signal et s'il faut neutraliser ou désamorcer.</p>
-  </div>
- </div>
-</section>
+<div class="panel">
+ <div class="row between"><div><div class="eyebrow">Défi collectif · cibles illimitées</div><h1 style="font-size:clamp(25px,4vw,38px)">Touchez les cibles !</h1></div><span class="badge">ÉQUIPE DE 2</span></div>
+ <div class="stats"><div class="stat"><span>Score commun</span><strong id="score">0</strong></div><div class="stat"><span>Cibles touchées</span><strong id="hits">0</strong></div><div class="stat"><span>Combo</span><strong id="combo">0</strong></div></div>
+ <div class="progress"><div id="timeBar"></div></div><p id="gameMessage" aria-live="polite">Les cibles arrivent… cliquez dessus !</p>
+ <div id="targetArena" class="target-arena" aria-label="Terrain de jeu : cliquez sur les cibles qui apparaissent"></div>
+ <div class="target-legend"><div class="legend-item">● <b>Cible bleue</b> · +1 point</div><div class="legend-item">✦ <b>Cible dorée</b> · +3 points</div><div class="legend-item">◷ <b>Bonus chrono</b> · +5 secondes</div><div class="legend-item">✚ <b>Bonus énergie</b> · +2 points</div><div class="legend-item">☣ <b>Virus</b> · −2 points et −5 secondes</div></div>
+ <p class="small">Les cibles apparaissent en continu à des endroits différents. Certaines disparaissent rapidement : restez attentifs et coordonnez vos clics !</p>
+</div></section>
 <section id="finished" class="panel hidden">
  <div class="eyebrow">Rapport de mission</div>
  <h1 id="finishTitle">MISSION TERMINÉE</h1>
@@ -324,7 +251,7 @@ function operatorId(){return assignedOperatorId||Object.values(players).find(p=>
 function sortedPlayers(){return Object.values(players).sort((a,b)=>(a.host===b.host?0:(a.host?-1:1)))}
 function renderPlayers(){
  const list=sortedPlayers();
- $('players').innerHTML=list.map(p=>'<div class="player-card '+(p.host?'guide':'operator')+'"><div class="role-tag">'+(p.host?'POSTE 01 · GUIDE':'POSTE 02 · OPÉRATEUR')+'</div><div class="role-name">'+esc(p.name)+'</div><div class="small">'+(p.host?'Radar et consignes':'Commandes tactiles sans radar')+'</div></div>').join('');
+ $('players').innerHTML=list.map(p=>'<div class="player-card '+(p.host?'guide':'operator')+'"><div class="role-tag">'+(p.host?'JOUEUR 1':'JOUEUR 2')+'</div><div class="role-name">'+esc(p.name)+'</div><div class="small">'+(p.host?'A créé le salon':'A rejoint la partie')+'</div></div>').join('');
  $('lobbyMessage').textContent=list.length===1?'Le guide est prêt. Invite ton partenaire avec le code du salon.':list.length===2?'Les deux postes sont connectés. Vous pouvez lancer la mission.':'En attente du deuxième membre…';
  $('startBtn').disabled=!isHost||list.length!==2;
 }
@@ -413,224 +340,32 @@ $('copyBtn').onclick=()=>{
  navigator.clipboard.writeText(room).then(()=>alert('Code copié : '+room)).catch(()=>alert('Code du salon : '+room));
 };
 $('leaveBtn').onclick=()=>location.reload();
-function makeSignal(){
- let roll=Math.random();
- let kind=roll<.47?'normal':roll<.62?'gold':roll<.74?'chrono':roll<.89?'bonus':'bomb';
- let index=Math.floor(Math.random()*9);
- if(previousSignalIndex>=0&&index===previousSignalIndex)index=(index+1+Math.floor(Math.random()*8))%9;
- previousSignalIndex=index;
- return {kind:kind,index:index};
-}
-function publicState(){
- return {
-  running:gameState.running,roundId:gameState.roundId,timeLeft:gameState.timeLeft,score:gameState.score,hits:gameState.hits,
-  misses:gameState.misses,bombsDefused:gameState.bombsDefused,bombsTriggered:gameState.bombsTriggered,
-  streak:gameState.streak,bestStreak:gameState.bestStreak,comboLeft:gameState.comboLeft,
-  selectedIndex:gameState.selectedIndex,waiting:gameState.waiting,feedback:gameState.feedback
- };
-}
-function startGame(){
- const list=sortedPlayers();
- if(list.length!==2){setError('lobbyError','Il faut exactement deux joueurs connectés.');return}
- if(!isHost||!operatorId()){setError('lobbyError','Le poste opérateur n’est pas encore connecté.');return}
- gameState={running:true,roundId:1,timeLeft:300,score:0,hits:0,misses:0,bombsDefused:0,bombsTriggered:0,streak:0,bestStreak:0,comboLeft:0,selectedIndex:null,waiting:false,feedback:'Mission lancée. Le guide annonce le type et la position du premier signal.'};
- currentSignal=makeSignal();localSelection=null;lastSpokenFeedback='';
- send('start',publicState());show('game');renderGame();updateTimer(300);
- clearInterval(hostTimer);clearTimeout(nextSignalTimer);
- hostTimer=setInterval(()=>{
-  if(!gameState||!gameState.running)return;
-  gameState.timeLeft=Math.max(0,gameState.timeLeft-1);
-  if(gameState.comboLeft>0)gameState.comboLeft--;
-  updateTimer(gameState.timeLeft);updateProgress();updateComboDisplay();
-  send('tick',{timeLeft:gameState.timeLeft,comboLeft:gameState.comboLeft});
-  if(gameState.timeLeft<=0)finishGame();
- },1000);
-}
+function makeTarget(){const r=Math.random(),kind=r<.52?'normal':r<.68?'gold':r<.79?'chrono':r<.92?'bonus':'virus';return{id:crypto.randomUUID(),kind,x:7+Math.random()*86,y:9+Math.random()*82,expiresAt:Date.now()+2600}}
+function publicState(){return{running:gameState.running,timeLeft:gameState.timeLeft,score:gameState.score,hits:gameState.hits,misses:gameState.misses,streak:gameState.streak,bestStreak:gameState.bestStreak,comboLeft:gameState.comboLeft,targets:gameState.targets,feedback:gameState.feedback}}
+function startGame(){if(sortedPlayers().length!==2){setError('lobbyError','Il faut exactement deux joueurs connectés.');return}if(!isHost)return;gameState={running:true,timeLeft:300,score:0,hits:0,misses:0,streak:0,bestStreak:0,comboLeft:0,targets:[],feedback:'C’est parti ! Touchez les cibles et évitez les virus.'};for(let i=0;i<3;i++)gameState.targets.push(makeTarget());send('start',publicState());show('game');renderGame();updateTimer(300);clearInterval(hostTimer);clearInterval(nextSignalTimer);hostTimer=setInterval(()=>{if(!gameState||!gameState.running)return;gameState.timeLeft=Math.max(0,gameState.timeLeft-1);if(gameState.comboLeft>0)gameState.comboLeft--;updateTimer(gameState.timeLeft);renderGame();send('tick',{timeLeft:gameState.timeLeft,comboLeft:gameState.comboLeft});if(gameState.timeLeft<=0)finishGame()},1000);nextSignalTimer=setInterval(()=>{if(!gameState||!gameState.running)return;const now=Date.now();gameState.targets=gameState.targets.filter(t=>t.expiresAt>now);while(gameState.targets.length<3)gameState.targets.push(makeTarget());send('state',publicState());renderGame()},650)}
 $('startBtn').onclick=()=>{hideError('lobbyError');startGame()};
-function updateTimer(t){
- $('timer').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
- $('timer').classList.toggle('danger',t<=45);
-}
-function updateProgress(){
- if(!gameState)return;
- const percent=Math.max(0,Math.min(100,gameState.timeLeft/330*100));
- if($('guideTimeBar'))$('guideTimeBar').style.width=percent+'%';
- if($('operatorTimeBar'))$('operatorTimeBar').style.width=percent+'%';
-}
-function updateComboDisplay(){
- if($('guideCombo'))$('guideCombo').textContent=gameState.comboLeft>0?'COMBO ×2 actif : '+gameState.comboLeft+' seconde(s).':'Série : '+gameState.streak+' · 5 réussites pour activer le combo.';
-}
-function renderGuide(){
- const signal=currentSignal||{kind:'normal',index:0};
- const details=signalDetails[signal.kind];
- const target=zones[signal.index];
- $('radar').innerHTML=zones.map((z,i)=>{
-  const active=i===signal.index;
-  return '<div class="radar-cell '+(active?'active signal-'+details.css:'')+'"><span class="num">ZONE '+z.key+'</span><span class="signal-icon">'+(active?details.icon:'·')+'</span><span class="direction">'+z.label+'</span></div>';
- }).join('');
- const direction=details.label+' · '+target.label.toUpperCase();
- $('targetDirection').textContent=direction;
- $('targetSentence').textContent=signal.kind==='bomb'
-  ?'Annonce : « BOMBE en '+target.name+' : sélectionne cette zone et DÉSAMORCE. »'
-  :'Annonce : « '+details.label+' en '+target.name+' : sélectionne cette zone et NEUTRALISE. »';
- $('guideSelection').textContent=gameState.selectedIndex===null?'AUCUN CHOIX':zones[gameState.selectedIndex].label.toUpperCase();
- $('guideFeedback').textContent=gameState.feedback||'En attente de la sélection de l’opérateur.';
- $('guideScore').textContent=gameState.score;$('guideHits').textContent=gameState.hits;$('guideBombs').textContent=gameState.bombsDefused;
- updateComboDisplay();
-}
-function buildOperatorPad(){
- $('operatorPad').innerHTML=zones.map((z,i)=>'<button type="button" class="zone-button" data-zone="'+i+'" aria-label="Zone '+z.label+', touche '+z.key+'" aria-pressed="false"><span class="key">TOUCHE '+z.key+'</span><span class="arrow" aria-hidden="true">'+z.arrow+'</span><span class="zone-label">'+z.label+'</span></button>').join('');
- $('operatorPad').querySelectorAll('[data-zone]').forEach(b=>b.addEventListener('click',()=>selectZone(Number(b.dataset.zone))));
-}
-function renderOperator(){
- $('operatorScore').textContent=gameState.score;$('operatorHits').textContent=gameState.hits;$('operatorBombs').textContent=gameState.bombsDefused;
- const disabled=!gameState.running||gameState.waiting;
- $('operatorPad').querySelectorAll('[data-zone]').forEach(b=>{
-  const selected=Number(b.dataset.zone)===localSelection;
-  b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',selected?'true':'false');b.disabled=disabled;
- });
- $('hitBtn').disabled=disabled||localSelection===null;
- $('defuseBtn').disabled=disabled||localSelection===null;
- if(gameState.waiting){$('operatorStatus').textContent='Bien joué ! Prochain signal en préparation. Prenez une petite pause.'}
- else if(gameState.feedback&&gameState.feedback!==lastSpokenFeedback){$('operatorStatus').textContent=gameState.feedback}
- updateComboDisplay();
-}
-function renderGame(){
- if(!gameState)return;
- document.body.className=isHost?'guide-mode':'operator-mode';
- $('guideScreen').classList.toggle('hidden',!isHost);$('operatorScreen').classList.toggle('hidden',isHost);
- updateTimer(gameState.timeLeft);updateProgress();
- if(isHost)renderGuide();else renderOperator();
-}
-function selectZone(index){
- if(isHost||!gameState||!gameState.running||gameState.waiting||index<0||index>8)return;
- localSelection=index;renderOperator();
- $('operatorStatus').textContent='Zone choisie : '+zones[index].label+'. Écoute le guide et choisis ton action.';
- speak('Zone choisie : '+zones[index].label+'. Choisis ensuite neutraliser ou désamorcer.');
- send('action',{kind:'select',index:index,roundId:gameState.roundId,playerId:uid});
-}
-$('hitBtn').onclick=()=>submitAction('hit');
-$('defuseBtn').onclick=()=>submitAction('defuse');
-function submitAction(action){
- if(isHost||!gameState||!gameState.running||gameState.waiting||localSelection===null)return;
- send('action',{kind:'resolve',index:localSelection,action:action,roundId:gameState.roundId,playerId:uid});
-}
-function finishRound(message){
- gameState.waiting=true;gameState.selectedIndex=null;gameState.feedback=message;
- send('state',publicState());renderGame();
- clearTimeout(nextSignalTimer);
- nextSignalTimer=setTimeout(()=>{
-  if(!gameState||!gameState.running)return;
-  currentSignal=makeSignal();gameState.roundId++;gameState.waiting=false;gameState.feedback='Nouveau signal disponible. Le guide peut annoncer la consigne.';
-  send('state',publicState());renderGame();
- },3000);
-}
-function evaluateResolution(signal,chosenIndex,action,state){
- const next={...state};
- if(chosenIndex!==signal.index){
-  next.misses++;next.streak=0;next.selectedIndex=null;
-  next.feedback='Ce n’est pas la bonne zone. Demande au guide de répéter la position et réessaie.';
-  return {state:next,resolved:false};
- }
- if(signal.kind==='bomb'){
-  if(action==='defuse'){
-   const gain=next.comboLeft>0?6:3;
-   next.score+=gain;next.hits++;next.bombsDefused++;next.streak++;
-   next.bestStreak=Math.max(next.bestStreak,next.streak);
-   if(next.streak%5===0)next.comboLeft=8;
-   next.feedback='Bombe désamorcée ! +'+gain+' points. Bonne coordination.';
-   next.selectedIndex=null;
-   return {state:next,resolved:true};
-  }
-  next.score=Math.max(0,next.score-3);next.timeLeft=Math.max(0,next.timeLeft-5);
-  next.misses++;next.bombsTriggered++;next.streak=0;next.comboLeft=0;next.selectedIndex=null;
-  next.feedback='Bombe déclenchée : −3 points et −5 secondes. Reprenez calmement les consignes.';
-  return {state:next,resolved:true};
- }
- if(action==='defuse'){
-  next.misses++;next.streak=0;next.selectedIndex=null;
-  next.feedback='Mauvaise procédure. Demande au guide de répéter le type de signal, puis réessaie.';
-  return {state:next,resolved:false};
- }
- const base=signalDetails[signal.kind].points;
- const gain=base*(next.comboLeft>0?2:1);
- next.score+=gain;next.hits++;next.streak++;
- next.bestStreak=Math.max(next.bestStreak,next.streak);
- if(signal.kind==='chrono')next.timeLeft=Math.min(330,next.timeLeft+5);
- let message='Signal neutralisé : +'+gain+' point(s).';
- if(signal.kind==='chrono')message+=' Bonus temps : +5 secondes.';
- if(signal.kind==='gold')message+=' Belle cible dorée !';
- if(signal.kind==='bonus')message+=' Bonus énergie récupéré !';
- if(next.streak%5===0){next.comboLeft=8;message+=' COMBO ×2 activé pour 8 secondes !';}
- next.selectedIndex=null;next.feedback=message;
- return {state:next,resolved:true};
-}
-function handleAction(action){
- if(!gameState||!gameState.running||!action||action.playerId!==operatorId()||action.roundId!==gameState.roundId||gameState.waiting)return;
- if(action.kind==='select'){
-  if(Number.isInteger(action.index)&&action.index>=0&&action.index<9){
-   gameState.selectedIndex=action.index;gameState.feedback='L’opérateur a sélectionné : '+zones[action.index].label+'.';
-   send('state',publicState());renderGame();
-  }
-  return;
- }
- if(action.kind==='resolve'){
-  if(!Number.isInteger(action.index)||action.index<0||action.index>8||!['hit','defuse'].includes(action.action))return;
-  // La confirmation transporte sa propre sélection : on ne dépend pas de l'ordre d'arrivée du message « select ».
-  gameState.selectedIndex=action.index;
-  const result=evaluateResolution(currentSignal,action.index,action.action,gameState);
-  gameState=result.state;
-  if(gameState.timeLeft<=0){finishGame();return}
-  if(result.resolved)finishRound(gameState.feedback);
-  else{send('state',publicState());renderGame()}
- }
-}
-function speak(message){
- if(!voiceEnabled||!('speechSynthesis' in window))return;
- window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(message);utterance.lang='fr-FR';utterance.rate=.86;utterance.pitch=1;
- window.speechSynthesis.speak(utterance);
-}
-function beep(type){
- if(!soundsEnabled)return;
- try{
-  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
-  const ctx=new AudioCtx(),osc=ctx.createOscillator(),gain=ctx.createGain();
-  const settings=type==='good'?{f:660,d:.16}:{f:180,d:.28};
-  osc.frequency.value=settings.f;osc.type='sine';gain.gain.setValueAtTime(.08,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+settings.d);
-  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+settings.d);
-  osc.onended=()=>ctx.close();
- }catch(e){}
-}
-$('voiceBtn').onclick=()=>{
- if(!('speechSynthesis' in window)){$('operatorStatus').textContent='Les annonces vocales ne sont pas disponibles sur ce navigateur. Utilise le lecteur d’écran intégré du téléphone.';return}
- voiceEnabled=!voiceEnabled;$('voiceBtn').textContent=voiceEnabled?'ANNONCES VOCALES : ACTIVÉES':'ACTIVER LES ANNONCES VOCALES';
- if(voiceEnabled)speak('Annonces vocales activées. Écoute la zone, puis choisis neutraliser ou désamorcer.');else window.speechSynthesis.cancel();
-};
-$('repeatBtn').onclick=()=>speak('Écoute la consigne de ton guide. Choisis la zone parmi les neuf cases. Pour une cible, touche neutraliser. Pour une bombe, touche désamorcer. Le signal reste affiché jusqu’à votre réussite.');
-$('zonesBtn').onclick=()=>speak('Les neuf zones, dans l’ordre du pavé. Un : haut gauche. Deux : haut centre. Trois : haut droite. Quatre : milieu gauche. Cinq : centre. Six : milieu droite. Sept : bas gauche. Huit : bas centre. Neuf : bas droite.');
-$('soundBtn').onclick=()=>{soundsEnabled=!soundsEnabled;$('soundBtn').textContent=soundsEnabled?'SONS : ACTIVÉS':'ACTIVER LES SONS';if(soundsEnabled)beep('good')};
-document.addEventListener('keydown',e=>{
- if($('operatorScreen').classList.contains('hidden')||$('game').classList.contains('hidden'))return;
- if(/^[1-9]$/.test(e.key)&&!e.repeat){selectZone(Number(e.key)-1)}
-});
+function updateTimer(t){$('timer').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');$('timer').classList.toggle('danger',t<=45)}
+function renderGame(){if(!gameState)return;updateTimer(gameState.timeLeft);$('score').textContent=gameState.score;$('hits').textContent=gameState.hits;$('combo').textContent=gameState.comboLeft>0?'×2 · '+gameState.comboLeft+'s':gameState.streak;$('timeBar').style.width=(gameState.timeLeft/300*100)+'%';$('gameMessage').textContent=gameState.feedback||'Touchez les cibles avant qu’elles disparaissent !';const arena=$('targetArena'),existing=new Map(Array.from(arena.children).map(el=>[el.dataset.target,el])),wanted=new Set();gameState.targets.forEach(t=>{wanted.add(t.id);let el=existing.get(t.id);if(!el){el=document.createElement('button');el.type='button';el.className='floating-target '+t.kind;el.dataset.target=t.id;el.textContent={normal:'●',gold:'✦',chrono:'◷',bonus:'✚',virus:'☣'}[t.kind];el.setAttribute('aria-label',{normal:'Cible normale, un point',gold:'Cible dorée, trois points',chrono:'Bonus cinq secondes',bonus:'Bonus deux points',virus:'Virus, pénalité'}[t.kind]);el.onclick=()=>hitTarget(t.id);arena.appendChild(el)}el.style.left=t.x+'%';el.style.top=t.y+'%' });existing.forEach((el,id)=>{if(!wanted.has(id))el.remove()})}
+function hitTarget(id){if(!gameState||!gameState.running||!gameState.targets.some(t=>t.id===id))return;const action={targetId:id,playerId:uid};if(isHost)handleHit(action);else send('action',action)}
+function handleHit(action){if(!gameState||!gameState.running||!action)return;const i=gameState.targets.findIndex(t=>t.id===action.targetId);if(i<0)return;const t=gameState.targets.splice(i,1)[0];let msg='';if(t.kind==='virus'){gameState.score=Math.max(0,gameState.score-2);gameState.timeLeft=Math.max(0,gameState.timeLeft-5);gameState.streak=0;msg='Virus touché : −2 points et −5 secondes !'}else{const pts={normal:1,gold:3,chrono:1,bonus:2}[t.kind]||1,gain=pts*(gameState.comboLeft>0?2:1);gameState.score+=gain;gameState.hits++;gameState.streak++;gameState.bestStreak=Math.max(gameState.bestStreak,gameState.streak);if(t.kind==='chrono')gameState.timeLeft=Math.min(330,gameState.timeLeft+5);msg=t.kind==='gold'?'Cible dorée ! +'+gain+' points.':t.kind==='chrono'?'Bonus chrono ! +5 secondes.':t.kind==='bonus'?'Bonus énergie ! +'+gain+' points.':'Bien joué ! +'+gain+' point(s).';if(gameState.streak%5===0){gameState.comboLeft=8;msg+=' COMBO ×2 pendant 8 secondes !'}}gameState.feedback=msg;while(gameState.targets.length<3)gameState.targets.push(makeTarget());if(gameState.timeLeft<=0){finishGame();return}send('state',publicState());renderGame()}
+function handleAction(action){handleHit(action)}
 function finishGame(){
  if(!isHost||!gameState||!gameState.running)return;
- gameState.running=false;clearInterval(hostTimer);clearTimeout(nextSignalTimer);
+ gameState.running=false;clearInterval(hostTimer);clearInterval(nextSignalTimer);
  const total=gameState.hits+gameState.misses;
  const result={score:gameState.score,hits:gameState.hits,misses:gameState.misses,bombsDefused:gameState.bombsDefused,bombsTriggered:gameState.bombsTriggered,bestStreak:gameState.bestStreak,accuracy:total?Math.round(gameState.hits/total*100):0};
  send('finish',result);showFinished(result);
 }
 function showFinished(result){
- clearInterval(hostTimer);clearTimeout(nextSignalTimer);
+ clearInterval(hostTimer);clearInterval(nextSignalTimer);
  document.body.className=isHost?'guide-mode':'operator-mode';updateTimer(0);show('finished');
  $('finishTitle').textContent='MISSION TERMINÉE';
- $('finishText').textContent='Votre duo a obtenu '+result.score+' points et neutralisé '+result.hits+' signal(aux) en cinq minutes.';
- $('finalStats').innerHTML='<div class="stat"><span>Score</span><strong>'+result.score+'</strong></div><div class="stat"><span>Réussites</span><strong>'+result.hits+'</strong></div><div class="stat"><span>Bombes désamorcées</span><strong>'+result.bombsDefused+'</strong></div>';
- if(!isHost)speak('Mission terminée. Votre équipe a marqué '+result.score+' points et désamorcé '+result.bombsDefused+' bombes.');
+ $('finishText').textContent='Votre équipe a obtenu '+result.score+' points et touché '+result.hits+' cibles en cinq minutes.';
+ $('finalStats').innerHTML='<div class="stat"><span>Score</span><strong>'+result.score+'</strong></div><div class="stat"><span>Cibles touchées</span><strong>'+result.hits+'</strong></div><div class="stat"><span>Meilleur combo</span><strong>'+result.bestStreak+'</strong></div>';
+
 }
 $('homeBtn').onclick=()=>location.reload();
-buildOperatorPad();
+
 </script>
 </body>
 </html>
