@@ -2,194 +2,246 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07121f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081523">
 <title>PROTOCOLE ZÉRO — Duo de crise</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#07121f;--panel:#101f30;--line:#294158;--text:#eff8ff;--muted:#a8bacb;--cyan:#65e8f2;--gold:#ffd36b;--green:#73f0aa;--red:#ff6677}
+:root{color-scheme:dark;--bg:#081523;--panel:#102238;--line:#29465e;--text:#f2f7fb;--muted:#a9bac9;--cyan:#62e1ed;--gold:#ffd36b;--green:#73e8a7;--red:#ff6677;--violet:#c3a2ff}
 *{box-sizing:border-box}
-html{min-height:100%;background:#07121f}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1b3853 0,#091421 58%,#050b12 100%);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);transition:background .3s ease}
+html{min-height:100%;background:#081523}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% -10%,#1d3b55 0,#091726 58%,#050b12 100%);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
 button,input{font:inherit}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .hidden{display:none!important}
-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px clamp(16px,4vw,48px);border-bottom:1px solid #294158;background:#07121fd9;backdrop-filter:blur(14px);position:relative;z-index:5}
-.brand{font-size:clamp(20px,3vw,30px);font-weight:950;letter-spacing:3px}.brand span{color:#ff6478}
-.brand-sub{font-size:10px;letter-spacing:2.5px;color:#8da9c0;margin-top:4px;font-weight:800}
-.timer{font-size:clamp(22px,3vw,30px);font-weight:950;letter-spacing:2px;color:var(--gold);font-variant-numeric:tabular-nums;padding:9px 16px;border:1px solid #785f2c;border-radius:12px;background:#231d12;box-shadow:0 0 25px #ffd36b18}
-.timer.danger{color:#ff6879;border-color:#ff6879;animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 20px #ff687966}}
-main{max-width:1160px;margin:28px auto;padding:0 16px 35px}
-.panel{background:linear-gradient(145deg,#13263a,#0d1927);border:1px solid #294158;border-radius:22px;padding:clamp(18px,3vw,30px);margin-bottom:17px;box-shadow:0 18px 55px #0005}
-.eyebrow{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;font-weight:900;color:#70e1ee}
-h1{font-size:clamp(29px,5vw,48px);line-height:1.04;letter-spacing:-1.5px;margin:10px 0 14px}
-h2{font-size:22px;margin:0 0 10px}
-p{color:#c3d2e0;line-height:1.6;margin:8px 0}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,env(safe-area-inset-left)) 14px max(16px,env(safe-area-inset-right));border-bottom:1px solid #294158;background:#07121feF;position:sticky;top:0;z-index:5}
+.brand{font-size:clamp(19px,3vw,29px);font-weight:950;letter-spacing:2.5px}.brand span{color:#ff6478}
+.brand-sub{font-size:9px;letter-spacing:2px;color:#8da9c0;margin-top:3px;font-weight:800}
+.timer{font-size:clamp(22px,3.8vw,30px);font-weight:950;letter-spacing:1.5px;color:var(--gold);font-variant-numeric:tabular-nums;padding:9px 13px;border:1px solid #785f2c;border-radius:12px;background:#231d12;white-space:nowrap;min-width:100px;text-align:center}
+.timer.danger{color:#ff6879;border-color:#ff6879}
+main{width:min(1160px,100%);margin:24px auto;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+.panel{background:linear-gradient(145deg,#13283d,#0c1928);border:1px solid #294158;border-radius:20px;padding:clamp(16px,3vw,28px);margin-bottom:16px;box-shadow:0 16px 48px #0005}
+.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:900;color:#70e1ee}
+h1{font-size:clamp(27px,5vw,46px);line-height:1.05;letter-spacing:-1px;margin:10px 0 13px}
+h2{font-size:21px;margin:0 0 9px}
+p{color:#c3d2e0;line-height:1.55;margin:8px 0}
 .muted{color:var(--muted)}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .between{justify-content:space-between}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.card{padding:20px;border-radius:16px;background:#0d1a28;border:1px solid #2b435a}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{padding:18px;border-radius:15px;background:#0b1a29;border:1px solid #2b435a;min-width:0}
 label{display:block;color:#c5d6e5;font-size:13px;font-weight:800;margin:12px 0 7px}
-input{width:100%;padding:14px 15px;border-radius:10px;border:1px solid #38536b;background:#08121d;color:white}
-.btn{padding:13px 17px;border-radius:11px;border:1px solid #496780;background:#20384e;color:#f2f8ff;font-weight:900;letter-spacing:.3px;transition:transform .15s,filter .15s}
-.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
-.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+input{width:100%;min-height:48px;padding:12px 14px;border-radius:10px;border:1px solid #38536b;background:#08121d;color:white;font-size:16px}
+.btn{min-height:48px;padding:12px 16px;border-radius:11px;border:1px solid #496780;background:#20384e;color:#f2f8ff;font-weight:900;letter-spacing:.25px}
+.btn:disabled{opacity:.42;cursor:not-allowed}
 .btn-primary{background:linear-gradient(135deg,#a82b43,#71223d);border-color:#f36b7f}
 .btn-cyan{background:linear-gradient(135deg,#087e91,#075467);border-color:#4fe4f2}
 .btn-green{background:linear-gradient(135deg,#16613d,#0d422f);border-color:#69e8a4}
 .wide{width:100%;margin-top:11px}
-.note,.error,.success{padding:14px 16px;border-radius:12px;margin-top:14px;line-height:1.55}
+.note,.error,.success{padding:13px 15px;border-radius:12px;margin-top:13px;line-height:1.5}
 .note{background:#302817;border:1px solid #6f5928;color:#ffe7aa}
 .error{background:#351b22;border:1px solid #783344;color:#ffc1ca}
 .success{background:#102f26;border:1px solid #276b50;color:#b8ffd8}
-.player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
-.player-card{border:1px solid #35516b;background:#0a1724;border-radius:14px;padding:16px}
+.player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:17px 0}
+.player-card{border:1px solid #35516b;background:#0a1724;border-radius:13px;padding:15px;min-width:0}
 .player-card.guide{border-color:#3a9eae}.player-card.operator{border-color:#a48a3b}
-.role-name{font-weight:950;font-size:18px;margin:6px 0}.role-tag{font-size:10px;letter-spacing:1.8px;font-weight:900}
+.role-name{font-weight:950;font-size:18px;margin:6px 0;overflow-wrap:anywhere}.role-tag{font-size:10px;letter-spacing:1.5px;font-weight:900}
 .small{font-size:12px;color:var(--muted)}
-.badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 12px;background:#1a344a;border:1px solid #35536b;color:#bceefa;font-size:11px;font-weight:900;letter-spacing:1px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat{background:#091724;border:1px solid #2a4359;border-radius:13px;padding:14px}
-.stat span{display:block;color:#9eb3c5;font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
-.stat strong{display:block;font-size:clamp(22px,3vw,30px);margin-top:5px;font-variant-numeric:tabular-nums}
-.progress{height:8px;border-radius:20px;background:#263a4d;overflow:hidden;margin:13px 0}
-.progress>div{height:100%;width:100%;background:linear-gradient(90deg,#56dbe9,#ffd36b);transition:width .6s linear}
-footer{text-align:center;padding:18px;color:#71869a;font-size:11px;letter-spacing:1px}
-.guide-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);gap:16px}
-.guide-panel{background:linear-gradient(145deg,#102a40,#0a1a2a);border:1px solid #276178;border-radius:20px;padding:20px}
+.badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 11px;background:#1a344a;border:1px solid #35536b;color:#bceefa;font-size:10px;font-weight:900;letter-spacing:1px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.stat{background:#091724;border:1px solid #2a4359;border-radius:12px;padding:12px;min-width:0}
+.stat span{display:block;color:#9eb3c5;font-size:9px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.stat strong{display:block;font-size:clamp(21px,3vw,29px);margin-top:5px;font-variant-numeric:tabular-nums}
+.progress{height:8px;border-radius:20px;background:#263a4d;overflow:hidden;margin:12px 0}
+.progress>div{height:100%;width:100%;background:linear-gradient(90deg,#56dbe9,#ffd36b);transition:width .5s linear}
+footer{text-align:center;padding:17px;color:#71869a;font-size:10px;letter-spacing:1px}
+.guide-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(270px,.85fr);gap:14px}
+.guide-panel{background:linear-gradient(145deg,#102a40,#0a1a2a);border:1px solid #276178;border-radius:18px;padding:clamp(13px,2vw,20px)}
 .guide-panel h2{color:#c9f9ff}
-.radar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
-.radar-cell{min-height:100px;border:1px solid #2c536d;border-radius:13px;background:linear-gradient(145deg,#0c2031,#102b40);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;position:relative;color:#9cb7ca}
-.radar-cell .num{font-size:10px;opacity:.65}.radar-cell .direction{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
-.radar-cell.active{background:radial-gradient(circle,#fff0b5 0,#ffc94d 20%,#855d19 78%);border:2px solid #ffe49a;color:#271c08;box-shadow:0 0 28px #ffc94d75;animation:radarpulse 2.5s ease-in-out infinite}
-.radar-cell.active:after{content:"CIBLE";position:absolute;top:7px;right:9px;background:#34240c;color:#ffe5a0;border-radius:5px;padding:3px 5px;font-size:9px;font-weight:950;letter-spacing:1px}
-.radar-cell.active .num{opacity:.9}
-@keyframes radarpulse{50%{box-shadow:0 0 42px #ffc94d99}}
-.target-callout{padding:19px;border-radius:16px;background:#071724;border:1px solid #2c7180;margin-top:12px}
-.target-callout .direction-big{font-size:clamp(30px,5vw,48px);font-weight:950;color:#ffe08b;letter-spacing:-1px;margin:5px 0}
+.radar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
+.radar-cell{min-height:clamp(76px,11vw,105px);border:1px solid #2c536d;border-radius:12px;background:linear-gradient(145deg,#0c2031,#102b40);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;position:relative;color:#9cb7ca;text-align:center}
+.radar-cell .num{font-size:9px;opacity:.65}.radar-cell .direction{font-size:clamp(10px,1.3vw,12px);font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.radar-cell.active{border:2px solid #ffe49a;color:#271c08;box-shadow:0 0 24px #ffc94d55}
+.radar-cell.active:after{content:"SIGNAL";position:absolute;top:6px;right:6px;background:#34240c;color:#ffe5a0;border-radius:4px;padding:2px 4px;font-size:8px;font-weight:950;letter-spacing:.7px}
+.radar-cell.signal-normal{background:radial-gradient(circle,#fff0b5 0,#ffc94d 30%,#855d19 100%)}
+.radar-cell.signal-gold{background:radial-gradient(circle,#fff7d5 0,#ffe17b 34%,#9a6814 100%)}
+.radar-cell.signal-time{background:radial-gradient(circle,#d8fff1 0,#62e5af 34%,#146548 100%)}
+.radar-cell.signal-bonus{background:radial-gradient(circle,#e6dcff 0,#aa8af4 34%,#51368e 100%);color:#160e29}
+.radar-cell.signal-bomb{background:radial-gradient(circle,#ffd4d8 0,#ff6979 34%,#76202d 100%);color:#2c080d}
+.signal-icon{font-size:clamp(22px,3vw,30px);line-height:1}
+.target-callout{padding:16px;border-radius:14px;background:#071724;border:1px solid #2c7180;margin-top:11px}
+.target-callout .direction-big{font-size:clamp(25px,4vw,40px);font-weight:950;color:#ffe08b;letter-spacing:-.7px;margin:5px 0;overflow-wrap:anywhere}
 .target-callout .hint{font-size:12px;color:#a8c4d2}
-.side-stack{display:flex;flex-direction:column;gap:13px}
-.instruction-card{background:#0b1a28;border:1px solid #28465e;border-radius:16px;padding:17px}
-.instruction-card strong{font-size:18px}
-.selection-display{border-radius:16px;padding:18px;background:#091724;border:1px dashed #47667d;min-height:100px}
-.selection-display .picked{font-size:26px;font-weight:950;color:#ffd36b;margin-top:7px}
+.side-stack{display:flex;flex-direction:column;gap:11px;min-width:0}
+.instruction-card{background:#0b1a28;border:1px solid #28465e;border-radius:14px;padding:15px}
+.instruction-card strong{font-size:16px}
+.selection-display{border-radius:14px;padding:16px;background:#091724;border:1px dashed #47667d;min-height:94px}
+.selection-display .picked{font-size:clamp(20px,3vw,25px);font-weight:950;color:#ffd36b;margin-top:7px}
 .guide-footer{font-size:12px;color:#9fb8c8;line-height:1.5}
+.target-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}
+.legend-item{font-size:11px;border:1px solid #2a4358;background:#102234;border-radius:9px;padding:8px 9px;color:#d4e2eb}
+.legend-item b{color:#fff}
 .operator-mode{background:radial-gradient(ellipse at 50% -10%,#332e12 0,#111108 50%,#060704 100%);--text:#fffef0}
-.operator-mode header{background:#090a04eF;border-color:#514923}
+.operator-mode header{background:#090a04ef;border-color:#514923}
 .operator-mode .brand span{color:#ffe45c}
-.operator-mode .timer{background:#151306;border-color:#8d782a;color:#fff06a;box-shadow:0 0 23px #fff06a20}
-.operator-mode .panel{background:linear-gradient(150deg,#1d1b0e,#0d0e08);border-color:#5a4d1d;box-shadow:0 18px 55px #0009}
+.operator-mode .timer{background:#151306;border-color:#8d782a;color:#fff06a}
+.operator-mode .panel{background:linear-gradient(150deg,#1d1b0e,#0d0e08);border-color:#5a4d1d;box-shadow:0 16px 48px #0009}
 .operator-mode .eyebrow{color:#ffe65f}
 .operator-mode h1,.operator-mode h2{color:#fffde8}
 .operator-mode p{color:#e2dfc8}
 .operator-mode .badge{background:#28220b;border-color:#87742a;color:#fff18a}
 .operator-shell{max-width:880px;margin:0 auto}
-.operator-banner{padding:20px;border-radius:18px;background:#101006;border:2px solid #796820;text-align:center}
-.operator-banner .listening{font-size:clamp(25px,4vw,42px);font-weight:950;letter-spacing:-1px;color:#fff36c;margin:8px 0}
-.operator-banner p{font-size:16px}
-.operator-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
-.operator-stat{padding:13px;border:1px solid #635520;background:#100f06;border-radius:13px;text-align:center}
-.operator-stat span{display:block;color:#d9ce89;font-size:10px;font-weight:900;letter-spacing:1.4px}
-.operator-stat strong{display:block;font-size:25px;color:#fff36c;margin-top:5px}
-.operator-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0}
-.zone-button{min-height:120px;border:2px solid #8a7827;border-radius:17px;background:linear-gradient(145deg,#26220c,#151506);color:#fff9ce;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;box-shadow:inset 0 1px #fff2}
-.zone-button .key{font-size:11px;color:#d7c76d;font-weight:900}
-.zone-button .arrow{font-size:clamp(27px,4vw,38px);line-height:1}
-.zone-button .zone-label{font-size:clamp(11px,1.5vw,14px);font-weight:950;letter-spacing:.4px;text-transform:uppercase}
-.zone-button.selected{background:linear-gradient(145deg,#fff078,#c0a72b);color:#171300;border-color:#fff7a7;box-shadow:0 0 26px #fff07865}
+.operator-banner{padding:clamp(14px,3vw,22px);border-radius:16px;background:#101006;border:2px solid #796820;text-align:center}
+.operator-banner .listening{font-size:clamp(23px,4vw,39px);font-weight:950;letter-spacing:-.8px;color:#fff36c;margin:8px 0}
+.operator-banner p{font-size:15px}
+.operator-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0}
+.operator-stat{padding:11px;border:1px solid #635520;background:#100f06;border-radius:12px;text-align:center;min-width:0}
+.operator-stat span{display:block;color:#d9ce89;font-size:9px;font-weight:900;letter-spacing:1px}
+.operator-stat strong{display:block;font-size:clamp(20px,3vw,26px);color:#fff36c;margin-top:5px}
+.operator-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.zone-button{min-height:clamp(76px,12vw,108px);min-width:0;padding:7px 3px;border:2px solid #8a7827;border-radius:14px;background:linear-gradient(145deg,#26220c,#151506);color:#fff9ce;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;box-shadow:inset 0 1px #fff2}
+.zone-button .key{font-size:9px;color:#d7c76d;font-weight:900}
+.zone-button .arrow{font-size:clamp(24px,4vw,35px);line-height:1}
+.zone-button .zone-label{font-size:clamp(9px,1.4vw,12px);font-weight:950;letter-spacing:.2px;text-transform:uppercase;overflow-wrap:anywhere}
+.zone-button.selected{background:linear-gradient(145deg,#fff078,#c0a72b);color:#171300;border-color:#fff7a7}
 .zone-button.selected .key{color:#3a310b}
-.confirm-btn{width:100%;min-height:74px;border-radius:17px;background:linear-gradient(135deg,#57e39a,#1c9a60);border:2px solid #c5ffdd;color:#062416;font-size:clamp(20px,3vw,26px);font-weight:1000;letter-spacing:.8px;box-shadow:0 8px 30px #57e39a25}
-.confirm-btn:disabled{background:#343626;color:#99977e;border-color:#55533e;box-shadow:none}
-.accessibility-tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.accessibility-tools .btn{flex:1;min-width:190px;background:#27230c;border-color:#89752c;color:#fff2a1}
-.live-status{min-height:60px;border-radius:14px;background:#090a04;border:1px solid #6f6123;padding:14px;margin-top:13px;color:#fff2a1;font-size:15px;font-weight:800}
+.action-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.action-btn{min-height:68px;border-radius:14px;padding:10px 8px;font-size:clamp(13px,2vw,17px);font-weight:950;letter-spacing:.3px;border:2px solid}
+.action-hit{background:linear-gradient(135deg,#197c51,#0e4b34);border-color:#73e8a7;color:#e6fff1}
+.action-defuse{background:linear-gradient(135deg,#9a6320,#5d3c13);border-color:#ffd36b;color:#fff4d8}
+.action-btn:disabled{opacity:.4;filter:grayscale(.8)}
+.accessibility-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px}
+.accessibility-tools .btn{min-width:0;background:#27230c;border-color:#89752c;color:#fff2a1;font-size:12px;padding:10px}
+.live-status{min-height:56px;border-radius:12px;background:#090a04;border:1px solid #6f6123;padding:12px;margin-top:12px;color:#fff2a1;font-size:14px;font-weight:800;line-height:1.45}
+.operator-mode .progress{background:#3a3215}
+.operator-mode .progress>div{background:linear-gradient(90deg,#ffe65f,#ff9f45)}
 .guide-mode .role-help{color:#a7c7d7}
-@media(max-width:760px){.guide-layout{grid-template-columns:1fr}.player-list{grid-template-columns:1fr}.radar-cell{min-height:78px}.operator-pad{gap:7px}.zone-button{min-height:100px;padding:8px 2px}.zone-button .zone-label{font-size:10px}}
-@media(max-width:440px){header{padding:13px}.brand{letter-spacing:2px}.brand-sub{font-size:8px}.timer{padding:8px 10px}.panel{padding:15px;border-radius:17px}.stats{gap:6px}.stat{padding:10px}.operator-pad{gap:6px}.zone-button{min-height:91px;border-radius:12px}.zone-button .arrow{font-size:27px}.zone-button .zone-label{font-size:9px}.radar{gap:5px}.radar-cell{min-height:72px}.radar-cell .direction{font-size:10px}}
+@media(max-width:760px){
+ main{margin:16px auto;padding-left:12px;padding-right:12px}
+ .guide-layout{grid-template-columns:1fr}
+ .radar-cell{min-height:clamp(78px,17vw,104px)}
+ .zone-button{min-height:clamp(76px,19vw,108px)}
+}
+@media(max-width:520px){
+ header{padding:11px 12px}
+ .brand{letter-spacing:1.5px}
+ .brand-sub{font-size:8px;letter-spacing:1.2px}
+ .timer{font-size:21px;min-width:84px;padding:8px 9px}
+ main{margin:11px auto;padding:0 9px calc(20px + env(safe-area-inset-bottom))}
+ .panel{padding:13px;border-radius:15px;margin-bottom:11px}
+ .grid{grid-template-columns:1fr;gap:10px}
+ .card{padding:14px}
+ .player-list{grid-template-columns:1fr}
+ .stats{gap:6px}
+ .stat{padding:9px}
+ .stat span{font-size:8px;letter-spacing:.5px}
+ .stat strong{font-size:21px}
+ .radar{gap:5px}
+ .radar-cell{min-height:75px;border-radius:9px}
+ .target-callout{padding:13px}
+ .target-legend{gap:5px}
+ .legend-item{padding:7px;font-size:10px}
+ .operator-stats{gap:5px}
+ .operator-stat{padding:9px 5px}
+ .operator-stat span{font-size:8px;letter-spacing:.5px}
+ .operator-stat strong{font-size:21px}
+ .operator-pad{gap:6px;margin:11px 0}
+ .zone-button{min-height:clamp(75px,21vw,94px);border-radius:11px}
+ .zone-button .zone-label{font-size:9px}
+ .action-buttons{gap:6px}
+ .action-btn{min-height:65px;font-size:12px;border-radius:11px}
+ .accessibility-tools{grid-template-columns:1fr 1fr;gap:6px}
+ .accessibility-tools .btn{font-size:10px;min-height:46px}
+}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body class="guide-mode">
 <header>
- <div><div class="brand">PROTOCOLE <span>ZÉRO</span></div><div class="brand-sub">DUO DE CRISE · COMMUNICATION SOUS PRESSION</div></div>
- <div id="timer" class="timer">05:00</div>
+ <div><div class="brand">PROTOCOLE <span>ZÉRO</span></div><div class="brand-sub">DUO DE CRISE · COORDINATION</div></div>
+ <div id="timer" class="timer" aria-label="Temps restant">05:00</div>
 </header>
 <main>
 <section id="home" class="panel">
  <div class="eyebrow">Accès à la cellule de crise</div>
  <h1>Un guide. Un opérateur. Une seule mission.</h1>
- <p>Le guide voit le radar et transmet la position de la cible à voix haute. L'opérateur ne voit jamais la cible : il écoute, choisit une zone et confirme. Votre équipe a cinq minutes pour neutraliser un maximum de balises.</p>
+ <p>Le guide voit le radar et transmet la position ainsi que la nature du signal. L'opérateur écoute, choisit une zone et décide de neutraliser la cible ou de désamorcer une bombe. Cinq minutes pour faire le meilleur score possible.</p>
  <div class="grid">
   <div class="card">
    <div class="eyebrow">Poste 01 · Guide</div><h2>Créer un salon</h2>
-   <p class="small">Tu recevras le radar et les informations à transmettre.</p>
+   <p class="small">Tu recevras le radar, les bonus et les bombes à signaler.</p>
    <label for="createName">Ton pseudo</label><input id="createName" maxlength="18" placeholder="Nom du guide" autocomplete="nickname">
    <button id="createBtn" class="btn btn-primary wide">CRÉER LE SALON</button>
   </div>
   <div class="card">
    <div class="eyebrow">Poste 02 · Opérateur</div><h2>Rejoindre un salon</h2>
-   <p class="small">Tu recevras un pavé de commandes accessible, sans voir le radar.</p>
+   <p class="small">Tu auras un grand pavé tactile, sans radar ni indication de cible.</p>
    <label for="joinName">Ton pseudo</label><input id="joinName" maxlength="18" placeholder="Nom de l'opérateur" autocomplete="nickname">
    <label for="roomCode">Code du salon</label><input id="roomCode" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase">
    <button id="joinBtn" class="btn btn-cyan wide">REJOINDRE LE GUIDE</button>
   </div>
  </div>
- <div class="note"><b>Important :</b> il faut exactement deux personnes. Le créateur est toujours le guide ; la personne qui rejoint est l'opérateur. Aucun mode à trois joueurs.</div>
+ <div class="note"><b>Pour jouer :</b> il faut exactement deux personnes. Le créateur est le guide ; la personne qui rejoint est l'opérateur. Sur téléphone, placez les appareils côte à côte ou communiquez à voix haute. Le poste opérateur ne montre jamais le radar.</div>
  <div id="homeError" class="error hidden" role="alert"></div>
 </section>
-
 <section id="lobby" class="panel hidden">
  <div class="eyebrow">Salle de préparation</div>
  <div class="row between"><h1>Salon <span id="roomLabel" style="color:#65e8f2"></span></h1><button id="copyBtn" class="btn">COPIER LE CODE</button></div>
  <p id="lobbyMessage">En attente du deuxième membre…</p>
  <div id="players" class="player-list"></div>
- <div class="note">Le guide garde son radar privé. L'opérateur n'aura que les commandes de direction et les annonces vocales. Parlez-vous : aucune messagerie ne remplace les consignes orales.</div>
+ <div class="note">Le guide garde son radar privé. L'opérateur n'a que les commandes tactiles. Le guide doit annoncer clairement la zone et le type de signal : « cible dorée en haut à droite » ou « bombe au centre, désamorcer ».</div>
  <button id="startBtn" class="btn btn-primary" disabled>LANCER LA MISSION · 5:00</button>
  <button id="leaveBtn" class="btn">QUITTER LE SALON</button>
  <div id="lobbyError" class="error hidden" role="alert"></div>
 </section>
-
 <section id="game" class="hidden">
  <div id="guideScreen" class="panel hidden">
-  <div class="row between"><div><div class="eyebrow">Poste du guide · radar tactique</div><h1 style="font-size:clamp(27px,4vw,40px)">Tu es les yeux de l'équipe.</h1></div><span class="badge">RADAR PRIVÉ</span></div>
-  <p class="role-help">Observe la balise lumineuse. Donne sa position clairement à ton partenaire : haut, milieu ou bas, puis gauche, centre ou droite. L'opérateur choisit la case que tu annonces.</p>
+  <div class="row between"><div><div class="eyebrow">Poste du guide · radar tactique</div><h1 style="font-size:clamp(26px,4vw,39px)">Tu es les yeux de l'équipe.</h1></div><span class="badge">RADAR PRIVÉ</span></div>
+  <p class="role-help">Repère la case lumineuse. Annonce la position ET le type de signal. Le partenaire choisit ensuite l'action. Le signal reste affiché : prenez le temps de vous comprendre.</p>
   <div class="guide-layout">
    <div class="guide-panel">
     <div class="row between"><h2>Radar de localisation</h2><span class="badge">3 × 3 SECTEURS</span></div>
-    <div id="radar" class="radar" aria-label="Radar avec la position de la cible"></div>
+    <div id="radar" class="radar" aria-label="Radar réservé au guide"></div>
     <div class="target-callout">
      <div class="eyebrow">Consigne à transmettre à voix haute</div>
      <div id="targetDirection" class="direction-big">EN ATTENTE…</div>
      <div class="hint" id="targetSentence">Observe le radar et prépare ton indication.</div>
     </div>
+    <div class="target-legend">
+     <div class="legend-item">● <b>Standard</b> · +1 point</div>
+     <div class="legend-item">✦ <b>Dorée</b> · +3 points</div>
+     <div class="legend-item">◷ <b>Chrono</b> · +5 secondes</div>
+     <div class="legend-item">✚ <b>Bonus</b> · +2 points</div>
+     <div class="legend-item">💣 <b>Bombe</b> · désamorcer</div>
+    </div>
    </div>
    <div class="side-stack">
     <div class="instruction-card">
-     <div class="eyebrow">Procédure de guidage</div>
-     <p><strong>1.</strong> Annonce la zone sans précipiter ton partenaire.</p>
-     <p><strong>2.</strong> Attends qu'il sélectionne une case.</p>
-     <p><strong>3.</strong> Vérifie sa sélection sur ton écran. S'il se trompe, reformule calmement.</p>
+     <div class="eyebrow">Protocole de guidage</div>
+     <p><strong>1.</strong> Annonce la nature du signal et sa zone.</p>
+     <p><strong>2.</strong> Attends la sélection de ton partenaire.</p>
+     <p><strong>3.</strong> Demande-lui de confirmer l'action : neutraliser ou désamorcer.</p>
+     <p><strong>4.</strong> En cas d'erreur, reformule calmement.</p>
     </div>
     <div class="selection-display">
      <div class="eyebrow">Choix de l'opérateur</div>
      <div id="guideSelection" class="picked">AUCUN CHOIX</div>
-     <p id="guideFeedback" class="small">La sélection apparaîtra ici.</p>
+     <p id="guideFeedback" class="small" aria-live="polite">La sélection apparaîtra ici.</p>
     </div>
     <div class="instruction-card">
      <div class="eyebrow">Score de l'équipe</div>
      <div class="stats">
       <div class="stat"><span>Points</span><strong id="guideScore">0</strong></div>
       <div class="stat"><span>Réussites</span><strong id="guideHits">0</strong></div>
-      <div class="stat"><span>Erreurs</span><strong id="guideMisses">0</strong></div>
+      <div class="stat"><span>Bombes</span><strong id="guideBombs">0</strong></div>
      </div>
+     <p class="small" id="guideCombo">Série : 0 · Bonus combo prêt après 5 réussites.</p>
     </div>
    </div>
   </div>
   <div class="progress"><div id="guideTimeBar"></div></div>
-  <p class="guide-footer">Le guide n'a aucun bouton de tir : il observe, communique et aide son partenaire à réussir. La cible reste en place jusqu'à sa neutralisation. Il n'y a pas de pénalité de temps en cas d'erreur.</p>
+  <p class="guide-footer">Le signal reste en place jusqu'à une action valide. Il n'y a pas de course contre la disparition de la cible. Une mauvaise zone permet de recommencer sans pénalité ; seule une bombe activée par erreur coûte des points et du temps.</p>
  </div>
 
  <div id="operatorScreen" class="panel hidden">
@@ -198,40 +250,45 @@ footer{text-align:center;padding:18px;color:#71869a;font-size:11px;letter-spacin
    <div class="operator-banner">
     <div class="badge">ÉCOUTE TON GUIDE</div>
     <div class="listening">Tu es les mains de l'équipe.</div>
-    <p>Ton guide voit la cible. Écoute sa direction, puis sélectionne la zone qu'il t'indique. Tu n'as pas besoin de te dépêcher : la cible attend ta réponse.</p>
+    <p>Écoute la zone et la nature du signal. Choisis l'une des neuf zones, puis appuie sur la bonne action. Prends ton temps : le signal ne disparaît pas.</p>
    </div>
    <div class="operator-stats">
     <div class="operator-stat"><span>SCORE COMMUN</span><strong id="operatorScore">0</strong></div>
-    <div class="operator-stat"><span>CIBLES NEUTRALISÉES</span><strong id="operatorHits">0</strong></div>
+    <div class="operator-stat"><span>RÉUSSITES</span><strong id="operatorHits">0</strong></div>
+    <div class="operator-stat"><span>BOMBES</span><strong id="operatorBombs">0</strong></div>
    </div>
-   <h2 style="margin-top:19px">Quelle zone ton guide a-t-il annoncée ?</h2>
-   <p class="small">Choisis une seule zone. Tu peux utiliser les boutons, le lecteur d'écran ou les touches 1 à 9 du clavier.</p>
-   <div id="operatorPad" class="operator-pad" aria-label="Pavé de sélection des neuf zones"></div>
-   <button id="confirmBtn" class="confirm-btn" disabled>CONFIRMER LA ZONE</button>
+   <h2 style="margin-top:17px">1. Choisis la zone annoncée</h2>
+   <p class="small">Les neuf grosses commandes sont utilisables au toucher ou avec un lecteur d'écran. Tu peux aussi utiliser les touches 1 à 9.</p>
+   <div id="operatorPad" class="operator-pad" aria-label="Pavé tactile de sélection des neuf zones"></div>
+   <h2 style="margin-top:13px">2. Choisis l'action annoncée</h2>
+   <div class="action-buttons">
+    <button id="hitBtn" class="action-btn action-hit" disabled>● NEUTRALISER</button>
+    <button id="defuseBtn" class="action-btn action-defuse" disabled>💣 DÉSAMORCER</button>
+   </div>
    <div id="operatorStatus" class="live-status" role="status" aria-live="polite" aria-atomic="true">En attente des consignes du guide.</div>
    <div class="accessibility-tools">
     <button id="voiceBtn" class="btn" type="button">ACTIVER LES ANNONCES VOCALES</button>
     <button id="repeatBtn" class="btn" type="button">RÉPÉTER LES CONSIGNES</button>
     <button id="zonesBtn" class="btn" type="button">ÉNONCER LES 9 ZONES</button>
+    <button id="soundBtn" class="btn" type="button">ACTIVER LES SONS</button>
    </div>
    <div class="progress"><div id="operatorTimeBar"></div></div>
-   <p class="small">Le radar et la position de la cible ne sont jamais affichés sur cet écran. Une erreur ne retire aucun point et ne fait pas perdre de temps : demande une précision et réessaie.</p>
+   <p class="small">Ton écran ne montre pas le radar ni la réponse attendue. Le guide doit te dire où se trouve le signal et s'il faut neutraliser ou désamorcer.</p>
   </div>
  </div>
 </section>
-
 <section id="finished" class="panel hidden">
  <div class="eyebrow">Rapport de mission</div>
  <h1 id="finishTitle">MISSION TERMINÉE</h1>
  <p id="finishText"></p>
  <div id="finalStats" class="stats"></div>
- <p class="muted">Débrief conseillé : qu'est-ce qui a rendu les consignes faciles à comprendre ? Qu'auriez-vous pu faire pour éviter les erreurs ?</p>
+ <p class="muted">Débrief : les indications étaient-elles précises ? Le guide a-t-il vérifié que l'opérateur avait compris ? Comment l'équipe a-t-elle réagi aux erreurs ?</p>
  <button id="homeBtn" class="btn btn-primary">RETOUR À L'ACCUEIL</button>
 </section>
 </main>
 <footer>PROTOCOLE ZÉRO · BUT 1 INFORMATIQUE · DUO DE COORDINATION</footer>
-
 <script>
+'use strict';
 const SUPABASE_URL='https://qnexfjoucasefjaqxtef.supabase.co';
 const SUPABASE_KEY='sb_publishable_BG5T0dltVy9ws2ROd-mSxQ_kFoDvqFB';
 const $=id=>document.getElementById(id);
@@ -248,19 +305,27 @@ const zones=[
  {name:'bas centre',label:'Bas centre',arrow:'↓',key:'8'},
  {name:'bas droite',label:'Bas droite',arrow:'↘',key:'9'}
 ];
-let client=null,channel=null,room='',name='',isHost=false,players={},gameState=null,assignedOperatorId='';
-let secretTargetIndex=-1,previousTargetIndex=-1,hostTimer=null,localSelection=null,voiceEnabled=false,lastSpokenFeedback='';
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const signalDetails={
+ normal:{label:'SIGNAL STANDARD',icon:'●',instruction:'Neutraliser',points:1,css:'normal'},
+ gold:{label:'SIGNAL DORÉ',icon:'✦',instruction:'Neutraliser',points:3,css:'gold'},
+ chrono:{label:'BONUS TEMPS',icon:'◷',instruction:'Neutraliser',points:1,css:'time'},
+ bonus:{label:'BONUS ÉNERGIE',icon:'✚',instruction:'Neutraliser',points:2,css:'bonus'},
+ bomb:{label:'BOMBE',icon:'💣',instruction:'Désamorcer',points:3,css:'bomb'}
+};
+let client=null,channel=null,room='',name='',isHost=false,players={},gameState=null;
+let assignedOperatorId='',currentSignal=null,previousSignalIndex=-1,hostTimer=null,nextSignalTimer=null;
+let localSelection=null,voiceEnabled=false,soundsEnabled=false,lastSpokenFeedback='';
+function esc(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(id){['home','lobby','game','finished'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function setError(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}
 function hideError(id){$(id).classList.add('hidden')}
 function send(event,payload){if(channel)channel.send({type:'broadcast',event:event,payload:payload})}
-function roster(){return Object.values(players).sort((a,b)=>(a.host===b.host?0:(a.host?-1:1)))}
-function operatorId(){const p=Object.values(players).find(x=>!x.host);return p?p.id:''}
+function operatorId(){return assignedOperatorId||Object.values(players).find(p=>!p.host)?.id||''}
+function sortedPlayers(){return Object.values(players).sort((a,b)=>(a.host===b.host?0:(a.host?-1:1)))}
 function renderPlayers(){
- const list=roster();
- $('players').innerHTML=list.map(p=>'<div class="player-card '+(p.host?'guide':'operator')+'"><div class="role-tag">'+(p.host?'POSTE 01 · GUIDE':'POSTE 02 · OPÉRATEUR')+'</div><div class="role-name">'+esc(p.name)+'</div><div class="small">'+(p.host?'Radar et consignes':'Pavé de commandes sans radar')+'</div></div>').join('');
- $('lobbyMessage').textContent=list.length===1?'Le guide est prêt. Invite ton partenaire avec le code du salon.':list.length===2?'Les deux postes sont connectés. Vous pouvez lancer la mission.':'En attente du guide…';
+ const list=sortedPlayers();
+ $('players').innerHTML=list.map(p=>'<div class="player-card '+(p.host?'guide':'operator')+'"><div class="role-tag">'+(p.host?'POSTE 01 · GUIDE':'POSTE 02 · OPÉRATEUR')+'</div><div class="role-name">'+esc(p.name)+'</div><div class="small">'+(p.host?'Radar et consignes':'Commandes tactiles sans radar')+'</div></div>').join('');
+ $('lobbyMessage').textContent=list.length===1?'Le guide est prêt. Invite ton partenaire avec le code du salon.':list.length===2?'Les deux postes sont connectés. Vous pouvez lancer la mission.':'En attente du deuxième membre…';
  $('startBtn').disabled=!isHost||list.length!==2;
 }
 function readPresence(){
@@ -271,57 +336,56 @@ function readPresence(){
   if(assignedOperatorId&&!players[assignedOperatorId])assignedOperatorId='';
   if(!assignedOperatorId&&guests.length)assignedOperatorId=guests[0].id;
   guests.forEach(p=>{if(p.id!==assignedOperatorId)send('reject',{id:p.id})});
+  send('lobby',{players:sortedPlayers()});
  }
  renderPlayers();
 }
-async function connect(n,code,host){
- name=n;room=code;isHost=host;
+async function connect(playerName,code,host){
+ name=playerName;room=code;isHost=host;
  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  channel=client.channel('pz-room-'+room,{config:{presence:{key:uid},broadcast:{self:false}}});
  channel.on('presence',{event:'sync'},readPresence);
+ channel.on('broadcast',{event:'lobby'},p=>{
+  if(!isHost){players={};(p.payload.players||[]).forEach(x=>players[x.id]=x);renderPlayers()}
+ });
  channel.on('broadcast',{event:'start'},p=>{
-  gameState=p.payload;
-  localSelection=null;
-  show('game');
-  renderGame();
-  updateTimer(gameState.timeLeft);
-  if(!isHost){speak('La mission commence. Écoute ton guide. Demande-lui la position de la cible.');}
+  gameState=p.payload;localSelection=null;lastSpokenFeedback='';
+  show('game');renderGame();updateTimer(gameState.timeLeft);
+  if(!isHost)speak('La mission commence. Écoute le guide. Il va annoncer une zone et une action.');
  });
  channel.on('broadcast',{event:'state'},p=>{
-  gameState=p.payload;
   if(!isHost){
-   localSelection=gameState.selectedIndex;
+   gameState=p.payload;localSelection=gameState.selectedIndex;
    renderGame();
    if(gameState.feedback&&gameState.feedback!==lastSpokenFeedback){lastSpokenFeedback=gameState.feedback;speak(gameState.feedback)}
-  }else renderGame();
+  }
  });
  channel.on('broadcast',{event:'tick'},p=>{
-  if(gameState){gameState.timeLeft=p.payload.timeLeft;updateTimer(gameState.timeLeft);updateProgress()}
+  if(gameState){
+   gameState.timeLeft=p.payload.timeLeft;
+   gameState.comboLeft=p.payload.comboLeft;
+   updateTimer(gameState.timeLeft);updateProgress();updateComboDisplay();
+  }
  });
  channel.on('broadcast',{event:'action'},p=>{if(isHost)handleAction(p.payload)});
  channel.on('broadcast',{event:'finish'},p=>showFinished(p.payload));
  channel.on('broadcast',{event:'reject'},p=>{
-  if(p.payload&&p.payload.id===uid){channel.unsubscribe();show('home');setError('homeError','Ce salon est complet : PROTOCOLE ZÉRO se joue à deux personnes seulement.');}
+  if(p.payload&&p.payload.id===uid){channel.unsubscribe();show('home');setError('homeError','Ce salon est complet : PROTOCOLE ZÉRO se joue à deux personnes seulement.')}
  });
- channel.on('broadcast',{event:'lobby'},p=>{if(!isHost){players={};(p.payload.players||[]).forEach(x=>players[x.id]=x);renderPlayers()}});
  await new Promise((resolve,reject)=>{
   let done=false;
-  const timeout=setTimeout(()=>{if(!done){done=true;reject(Error('Connexion impossible. Réessaie dans quelques instants.'))}},10000);
+  const timeout=setTimeout(()=>{if(!done){done=true;reject(Error('Connexion impossible. Vérifie ta connexion puis réessaie.'))}},12000);
   channel.subscribe(async status=>{
    if(status==='SUBSCRIBED'&&!done){
     done=true;clearTimeout(timeout);
     const current=Object.values(channel.presenceState()).flat();
-    if(!host&&current.length>=2&&!current.some(p=>p.id===uid)){
-     await channel.unsubscribe();
-     reject(Error('Ce salon est complet : il faut exactement deux joueurs.'));
-     return;
+    if(!host&&current.some(p=>p.id===uid)===false&&current.length>=2){
+     await channel.unsubscribe();reject(Error('Ce salon est complet : il faut exactement deux joueurs.'));return;
     }
     await channel.track({id:uid,name:name,host:isHost});
-    $('roomLabel').textContent=room;
-    show('lobby');
-    resolve();
+    $('roomLabel').textContent=room;show('lobby');renderPlayers();resolve();
    }
-   if((status==='CHANNEL_ERROR'||status==='TIMED_OUT')&&!done){done=true;clearTimeout(timeout);reject(Error('Le service multijoueur ne répond pas.'))}
+   if((status==='CHANNEL_ERROR'||status==='TIMED_OUT')&&!done){done=true;clearTimeout(timeout);reject(Error('Le service multijoueur ne répond pas. Réessaie dans quelques instants.'))}
   });
  });
 }
@@ -346,26 +410,36 @@ $('copyBtn').onclick=()=>{
  navigator.clipboard.writeText(room).then(()=>alert('Code copié : '+room)).catch(()=>alert('Code du salon : '+room));
 };
 $('leaveBtn').onclick=()=>location.reload();
-function randomTarget(){
- let next=Math.floor(Math.random()*9);
- if(previousTargetIndex>=0&&next===previousTargetIndex)next=(next+1+Math.floor(Math.random()*8))%9;
- previousTargetIndex=next;secretTargetIndex=next;
+function makeSignal(){
+ let roll=Math.random();
+ let kind=roll<.47?'normal':roll<.62?'gold':roll<.74?'chrono':roll<.89?'bonus':'bomb';
+ let index=Math.floor(Math.random()*9);
+ if(previousSignalIndex>=0&&index===previousSignalIndex)index=(index+1+Math.floor(Math.random()*8))%9;
+ previousSignalIndex=index;
+ return {kind:kind,index:index};
 }
-function publicState(){return JSON.parse(JSON.stringify(gameState))}
+function publicState(){
+ return {
+  running:gameState.running,timeLeft:gameState.timeLeft,score:gameState.score,hits:gameState.hits,
+  misses:gameState.misses,bombsDefused:gameState.bombsDefused,bombsTriggered:gameState.bombsTriggered,
+  streak:gameState.streak,bestStreak:gameState.bestStreak,comboLeft:gameState.comboLeft,
+  selectedIndex:gameState.selectedIndex,waiting:gameState.waiting,feedback:gameState.feedback
+ };
+}
 function startGame(){
- const list=roster();
+ const list=sortedPlayers();
  if(list.length!==2){setError('lobbyError','Il faut exactement deux joueurs connectés.');return}
- if(!isHost)return;
- gameState={running:true,timeLeft:300,score:0,hits:0,misses:0,streak:0,bestStreak:0,selectedIndex:null,feedback:'La mission commence. Le guide annonce une direction ; l’opérateur choisit puis confirme.',startedAt:Date.now()};
- randomTarget();
- send('start',publicState());
- show('game');renderGame();updateTimer(300);
- clearInterval(hostTimer);
+ if(!isHost||!operatorId()){setError('lobbyError','Le poste opérateur n’est pas encore connecté.');return}
+ gameState={running:true,timeLeft:300,score:0,hits:0,misses:0,bombsDefused:0,bombsTriggered:0,streak:0,bestStreak:0,comboLeft:0,selectedIndex:null,waiting:false,feedback:'Mission lancée. Le guide annonce le type et la position du premier signal.'};
+ currentSignal=makeSignal();localSelection=null;lastSpokenFeedback='';
+ send('start',publicState());show('game');renderGame();updateTimer(300);
+ clearInterval(hostTimer);clearTimeout(nextSignalTimer);
  hostTimer=setInterval(()=>{
   if(!gameState||!gameState.running)return;
   gameState.timeLeft=Math.max(0,gameState.timeLeft-1);
-  updateTimer(gameState.timeLeft);updateProgress();
-  send('tick',{timeLeft:gameState.timeLeft});
+  if(gameState.comboLeft>0)gameState.comboLeft--;
+  updateTimer(gameState.timeLeft);updateProgress();updateComboDisplay();
+  send('tick',{timeLeft:gameState.timeLeft,comboLeft:gameState.comboLeft});
   if(gameState.timeLeft<=0)finishGame();
  },1000);
 }
@@ -376,121 +450,180 @@ function updateTimer(t){
 }
 function updateProgress(){
  if(!gameState)return;
- const percent=Math.max(0,Math.min(100,gameState.timeLeft/300*100));
+ const percent=Math.max(0,Math.min(100,gameState.timeLeft/330*100));
  if($('guideTimeBar'))$('guideTimeBar').style.width=percent+'%';
  if($('operatorTimeBar'))$('operatorTimeBar').style.width=percent+'%';
 }
+function updateComboDisplay(){
+ if($('guideCombo'))$('guideCombo').textContent=gameState.comboLeft>0?'COMBO ×2 actif : '+gameState.comboLeft+' seconde(s).':'Série : '+gameState.streak+' · 5 réussites pour activer le combo.';
+}
 function renderGuide(){
- const target=zones[secretTargetIndex]||zones[0];
- $('radar').innerHTML=zones.map((z,i)=>'<div class="radar-cell '+(i===secretTargetIndex?'active':'')+'"><span class="num">ZONE '+z.key+'</span><span style="font-size:26px">'+(i===secretTargetIndex?'✦':'·')+'</span><span class="direction">'+z.label+'</span></div>').join('');
- $('targetDirection').textContent=target.label.toUpperCase();
- $('targetSentence').textContent='Dis à ton partenaire : « La cible est '+target.name+'. »';
+ const signal=currentSignal||{kind:'normal',index:0};
+ const details=signalDetails[signal.kind];
+ const target=zones[signal.index];
+ $('radar').innerHTML=zones.map((z,i)=>{
+  const active=i===signal.index;
+  return '<div class="radar-cell '+(active?'active signal-'+details.css:'')+'"><span class="num">ZONE '+z.key+'</span><span class="signal-icon">'+(active?details.icon:'·')+'</span><span class="direction">'+z.label+'</span></div>';
+ }).join('');
+ const direction=details.label+' · '+target.label.toUpperCase();
+ $('targetDirection').textContent=direction;
+ $('targetSentence').textContent=signal.kind==='bomb'
+  ?'Annonce : « BOMBE en '+target.name+' : sélectionne cette zone et DÉSAMORCE. »'
+  :'Annonce : « '+details.label+' en '+target.name+' : sélectionne cette zone et NEUTRALISE. »';
  $('guideSelection').textContent=gameState.selectedIndex===null?'AUCUN CHOIX':zones[gameState.selectedIndex].label.toUpperCase();
  $('guideFeedback').textContent=gameState.feedback||'En attente de la sélection de l’opérateur.';
- $('guideScore').textContent=gameState.score;
- $('guideHits').textContent=gameState.hits;
- $('guideMisses').textContent=gameState.misses;
+ $('guideScore').textContent=gameState.score;$('guideHits').textContent=gameState.hits;$('guideBombs').textContent=gameState.bombsDefused;
+ updateComboDisplay();
 }
 function buildOperatorPad(){
  $('operatorPad').innerHTML=zones.map((z,i)=>'<button type="button" class="zone-button" data-zone="'+i+'" aria-label="Zone '+z.label+', touche '+z.key+'" aria-pressed="false"><span class="key">TOUCHE '+z.key+'</span><span class="arrow" aria-hidden="true">'+z.arrow+'</span><span class="zone-label">'+z.label+'</span></button>').join('');
- $('operatorPad').querySelectorAll('[data-zone]').forEach(b=>b.onclick=()=>selectZone(Number(b.dataset.zone)));
+ $('operatorPad').querySelectorAll('[data-zone]').forEach(b=>b.addEventListener('click',()=>selectZone(Number(b.dataset.zone))));
 }
 function renderOperator(){
- $('operatorScore').textContent=gameState.score;
- $('operatorHits').textContent=gameState.hits;
- $('confirmBtn').disabled=localSelection===null;
+ $('operatorScore').textContent=gameState.score;$('operatorHits').textContent=gameState.hits;$('operatorBombs').textContent=gameState.bombsDefused;
+ const disabled=!gameState.running||gameState.waiting;
  $('operatorPad').querySelectorAll('[data-zone]').forEach(b=>{
   const selected=Number(b.dataset.zone)===localSelection;
-  b.classList.toggle('selected',selected);
-  b.setAttribute('aria-pressed',selected?'true':'false');
+  b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',selected?'true':'false');b.disabled=disabled;
  });
- if(gameState.feedback&&gameState.feedback!==lastSpokenFeedback)$('operatorStatus').textContent=gameState.feedback;
+ $('hitBtn').disabled=disabled||localSelection===null;
+ $('defuseBtn').disabled=disabled||localSelection===null;
+ if(gameState.waiting){$('operatorStatus').textContent='Bien joué ! Prochain signal en préparation. Prenez une petite pause.'}
+ else if(gameState.feedback&&gameState.feedback!==lastSpokenFeedback){$('operatorStatus').textContent=gameState.feedback}
+ updateComboDisplay();
 }
 function renderGame(){
  if(!gameState)return;
  document.body.className=isHost?'guide-mode':'operator-mode';
- $('guideScreen').classList.toggle('hidden',!isHost);
- $('operatorScreen').classList.toggle('hidden',isHost);
+ $('guideScreen').classList.toggle('hidden',!isHost);$('operatorScreen').classList.toggle('hidden',isHost);
  updateTimer(gameState.timeLeft);updateProgress();
  if(isHost)renderGuide();else renderOperator();
 }
 function selectZone(index){
- if(isHost||!gameState||!gameState.running||index<0||index>8)return;
- localSelection=index;gameState.selectedIndex=index;renderOperator();
- $('operatorStatus').textContent='Zone choisie : '+zones[index].label+'. Appuie sur confirmer quand tu es prêt.';
- speak('Zone choisie : '+zones[index].label+'. Appuie sur confirmer quand tu es prêt.');
+ if(isHost||!gameState||!gameState.running||gameState.waiting||index<0||index>8)return;
+ localSelection=index;renderOperator();
+ $('operatorStatus').textContent='Zone choisie : '+zones[index].label+'. Écoute le guide et choisis ton action.';
+ speak('Zone choisie : '+zones[index].label+'. Choisis ensuite neutraliser ou désamorcer.');
  send('action',{kind:'select',index:index,playerId:uid});
 }
-$('confirmBtn').onclick=()=>{
- if(isHost||localSelection===null||!gameState||!gameState.running)return;
- send('action',{kind:'shot',index:localSelection,playerId:uid});
-};
+$('hitBtn').onclick=()=>submitAction('hit');
+$('defuseBtn').onclick=()=>submitAction('defuse');
+function submitAction(action){
+ if(isHost||!gameState||!gameState.running||gameState.waiting||localSelection===null)return;
+ send('action',{kind:'resolve',index:localSelection,action:action,playerId:uid});
+}
+function finishRound(message){
+ gameState.waiting=true;gameState.selectedIndex=null;gameState.feedback=message;
+ send('state',publicState());renderGame();
+ clearTimeout(nextSignalTimer);
+ nextSignalTimer=setTimeout(()=>{
+  if(!gameState||!gameState.running)return;
+  currentSignal=makeSignal();gameState.waiting=false;gameState.feedback='Nouveau signal disponible. Le guide peut annoncer la consigne.';
+  send('state',publicState());renderGame();
+ },1900);
+}
+function evaluateResolution(signal,chosenIndex,action,state){
+ const next={...state};
+ if(chosenIndex!==signal.index){
+  next.misses++;next.streak=0;next.selectedIndex=null;
+  next.feedback='Ce n’est pas la bonne zone. Demande au guide de répéter la position et réessaie.';
+  return {state:next,resolved:false};
+ }
+ if(signal.kind==='bomb'){
+  if(action==='defuse'){
+   const gain=next.comboLeft>0?6:3;
+   next.score+=gain;next.hits++;next.bombsDefused++;next.streak++;
+   next.bestStreak=Math.max(next.bestStreak,next.streak);
+   if(next.streak%5===0)next.comboLeft=8;
+   next.feedback='Bombe désamorcée ! +'+gain+' points. Bonne coordination.';
+   next.selectedIndex=null;
+   return {state:next,resolved:true};
+  }
+  next.score=Math.max(0,next.score-3);next.timeLeft=Math.max(0,next.timeLeft-5);
+  next.misses++;next.bombsTriggered++;next.streak=0;next.comboLeft=0;next.selectedIndex=null;
+  next.feedback='Bombe déclenchée : −3 points et −5 secondes. Reprenez calmement les consignes.';
+  return {state:next,resolved:true};
+ }
+ if(action==='defuse'){
+  next.misses++;next.streak=0;next.selectedIndex=null;
+  next.feedback='Mauvaise procédure. Demande au guide de répéter le type de signal, puis réessaie.';
+  return {state:next,resolved:false};
+ }
+ const base=signalDetails[signal.kind].points;
+ const gain=base*(next.comboLeft>0?2:1);
+ next.score+=gain;next.hits++;next.streak++;
+ next.bestStreak=Math.max(next.bestStreak,next.streak);
+ if(signal.kind==='chrono')next.timeLeft=Math.min(330,next.timeLeft+5);
+ let message='Signal neutralisé : +'+gain+' point(s).';
+ if(signal.kind==='chrono')message+=' Bonus temps : +5 secondes.';
+ if(signal.kind==='gold')message+=' Belle cible dorée !';
+ if(signal.kind==='bonus')message+=' Bonus énergie récupéré !';
+ if(next.streak%5===0){next.comboLeft=8;message+=' COMBO ×2 activé pour 8 secondes !';}
+ next.selectedIndex=null;next.feedback=message;
+ return {state:next,resolved:true};
+}
 function handleAction(action){
- if(!gameState||!gameState.running||!action||action.playerId!==operatorId())return;
+ if(!gameState||!gameState.running||!action||action.playerId!==operatorId()||gameState.waiting)return;
  if(action.kind==='select'){
   if(Number.isInteger(action.index)&&action.index>=0&&action.index<9){
-   gameState.selectedIndex=action.index;
-   gameState.feedback='L’opérateur a choisi : '+zones[action.index].label+'.';
+   gameState.selectedIndex=action.index;gameState.feedback='L’opérateur a sélectionné : '+zones[action.index].label+'.';
    send('state',publicState());renderGame();
   }
   return;
  }
- if(action.kind==='shot'){
-  if(!Number.isInteger(action.index)||action.index<0||action.index>8)return;
-  gameState.selectedIndex=null;
-  if(action.index===secretTargetIndex){
-   gameState.hits++;gameState.streak++;
-   let gain=1;
-   let extra='';
-   if(gameState.streak%5===0){gain+=3;extra=' Bonus de série : +3 points !';}
-   gameState.score+=gain;
-   if(gameState.streak>gameState.bestStreak)gameState.bestStreak=gameState.streak;
-   gameState.feedback='Cible neutralisée ! +'+gain+' point(s).'+extra+' Nouvelle cible : écoutez-vous et continuez.';
-   randomTarget();
-  }else{
-   gameState.misses++;gameState.streak=0;
-   gameState.feedback='Ce n’est pas la bonne zone. Aucun malus : le guide peut reformuler la consigne, puis l’opérateur réessaie.';
-  }
-  send('state',publicState());renderGame();
+ if(action.kind==='resolve'){
+  if(!Number.isInteger(action.index)||action.index<0||action.index>8||!['hit','defuse'].includes(action.action))return;
+  if(gameState.selectedIndex!==action.index)return;
+  const result=evaluateResolution(currentSignal,action.index,action.action,gameState);
+  gameState=result.state;
+  if(gameState.timeLeft<=0){finishGame();return}
+  if(result.resolved)finishRound(gameState.feedback);
+  else{send('state',publicState());renderGame()}
  }
 }
 function speak(message){
  if(!voiceEnabled||!('speechSynthesis' in window))return;
  window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(message);
- utterance.lang='fr-FR';utterance.rate=.88;utterance.pitch=1;
+ const utterance=new SpeechSynthesisUtterance(message);utterance.lang='fr-FR';utterance.rate=.86;utterance.pitch=1;
  window.speechSynthesis.speak(utterance);
 }
+function beep(type){
+ if(!soundsEnabled)return;
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+  const ctx=new AudioCtx(),osc=ctx.createOscillator(),gain=ctx.createGain();
+  const settings=type==='good'?{f:660,d:.16}:{f:180,d:.28};
+  osc.frequency.value=settings.f;osc.type='sine';gain.gain.setValueAtTime(.08,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+settings.d);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+settings.d);
+  osc.onended=()=>ctx.close();
+ }catch(e){}
+}
 $('voiceBtn').onclick=()=>{
- if(!('speechSynthesis' in window)){
-  $('operatorStatus').textContent='Les annonces vocales ne sont pas disponibles sur ce navigateur. Le lecteur d’écran reste utilisable.';
-  return;
- }
- voiceEnabled=!voiceEnabled;
- $('voiceBtn').textContent=voiceEnabled?'ANNONCES VOCALES : ACTIVÉES':'ACTIVER LES ANNONCES VOCALES';
- if(voiceEnabled)speak('Annonces vocales activées. Écoute ton guide, choisis une zone, puis confirme.');
- else window.speechSynthesis.cancel();
+ if(!('speechSynthesis' in window)){$('operatorStatus').textContent='Les annonces vocales ne sont pas disponibles sur ce navigateur. Utilise le lecteur d’écran intégré du téléphone.';return}
+ voiceEnabled=!voiceEnabled;$('voiceBtn').textContent=voiceEnabled?'ANNONCES VOCALES : ACTIVÉES':'ACTIVER LES ANNONCES VOCALES';
+ if(voiceEnabled)speak('Annonces vocales activées. Écoute la zone, puis choisis neutraliser ou désamorcer.');else window.speechSynthesis.cancel();
 };
-$('repeatBtn').onclick=()=>speak('Écoute la direction donnée par ton guide. Sélectionne une des neuf zones du pavé, puis appuie sur confirmer. La cible ne disparaît pas tant que tu ne l’as pas neutralisée.');
+$('repeatBtn').onclick=()=>speak('Écoute la consigne de ton guide. Choisis la zone parmi les neuf cases. Pour une cible, touche neutraliser. Pour une bombe, touche désamorcer. Le signal reste affiché jusqu’à votre réussite.');
 $('zonesBtn').onclick=()=>speak('Les neuf zones, dans l’ordre du pavé. Un : haut gauche. Deux : haut centre. Trois : haut droite. Quatre : milieu gauche. Cinq : centre. Six : milieu droite. Sept : bas gauche. Huit : bas centre. Neuf : bas droite.');
+$('soundBtn').onclick=()=>{soundsEnabled=!soundsEnabled;$('soundBtn').textContent=soundsEnabled?'SONS : ACTIVÉS':'ACTIVER LES SONS';if(soundsEnabled)beep('good')};
 document.addEventListener('keydown',e=>{
  if($('operatorScreen').classList.contains('hidden')||$('game').classList.contains('hidden'))return;
  if(/^[1-9]$/.test(e.key)&&!e.repeat){selectZone(Number(e.key)-1)}
 });
 function finishGame(){
  if(!isHost||!gameState||!gameState.running)return;
- gameState.running=false;clearInterval(hostTimer);
- const result={score:gameState.score,hits:gameState.hits,misses:gameState.misses,bestStreak:gameState.bestStreak,accuracy:gameState.hits+gameState.misses?Math.round(gameState.hits/(gameState.hits+gameState.misses)*100):0};
+ gameState.running=false;clearInterval(hostTimer);clearTimeout(nextSignalTimer);
+ const total=gameState.hits+gameState.misses;
+ const result={score:gameState.score,hits:gameState.hits,misses:gameState.misses,bombsDefused:gameState.bombsDefused,bombsTriggered:gameState.bombsTriggered,bestStreak:gameState.bestStreak,accuracy:total?Math.round(gameState.hits/total*100):0};
  send('finish',result);showFinished(result);
 }
 function showFinished(result){
- clearInterval(hostTimer);
- document.body.className=isHost?'guide-mode':'operator-mode';
- updateTimer(0);show('finished');
+ clearInterval(hostTimer);clearTimeout(nextSignalTimer);
+ document.body.className=isHost?'guide-mode':'operator-mode';updateTimer(0);show('finished');
  $('finishTitle').textContent='MISSION TERMINÉE';
- $('finishText').textContent='Votre duo a neutralisé '+result.hits+' cible(s) et obtenu '+result.score+' point(s) en cinq minutes.';
- $('finalStats').innerHTML='<div class="stat"><span>Score</span><strong>'+result.score+'</strong></div><div class="stat"><span>Cibles réussies</span><strong>'+result.hits+'</strong></div><div class="stat"><span>Précision</span><strong>'+result.accuracy+'%</strong></div>';
- if(!isHost)speak('Mission terminée. Votre équipe a marqué '+result.score+' points.');
+ $('finishText').textContent='Votre duo a obtenu '+result.score+' points et neutralisé '+result.hits+' signal(aux) en cinq minutes.';
+ $('finalStats').innerHTML='<div class="stat"><span>Score</span><strong>'+result.score+'</strong></div><div class="stat"><span>Réussites</span><strong>'+result.hits+'</strong></div><div class="stat"><span>Bombes désamorcées</span><strong>'+result.bombsDefused+'</strong></div>';
+ if(!isHost)speak('Mission terminée. Votre équipe a marqué '+result.score+' points et désamorcé '+result.bombsDefused+' bombes.');
 }
 $('homeBtn').onclick=()=>location.reload();
 buildOperatorPad();
