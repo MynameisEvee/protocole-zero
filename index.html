@@ -523,7 +523,7 @@ function finishRound(message){
   if(!gameState||!gameState.running)return;
   currentSignal=makeSignal();gameState.roundId++;gameState.waiting=false;gameState.feedback='Nouveau signal disponible. Le guide peut annoncer la consigne.';
   send('state',publicState());renderGame();
- },1900);
+ },3000);
 }
 function evaluateResolution(signal,chosenIndex,action,state){
  const next={...state};
