@@ -278,7 +278,7 @@ async function connect(playerName,code,host){
  channel.on('broadcast',{event:'start'},p=>{
   gameState=p.payload;localSelection=null;lastSpokenFeedback='';
   show('game');renderGame();updateTimer(gameState.timeLeft);
-  if(!isHost)speak('La mission commence. Écoute le guide. Il va annoncer une zone et une action.');
+  if(!isHost)speak('Le défi commence. Touchez les cibles qui apparaissent et évitez les virus.');
  });
  channel.on('broadcast',{event:'state'},p=>{
   if(!isHost){
@@ -352,13 +352,12 @@ function handleAction(action){handleHit(action)}
 function finishGame(){
  if(!isHost||!gameState||!gameState.running)return;
  gameState.running=false;clearInterval(hostTimer);clearInterval(nextSignalTimer);
- const total=gameState.hits+gameState.misses;
- const result={score:gameState.score,hits:gameState.hits,misses:gameState.misses,bombsDefused:gameState.bombsDefused,bombsTriggered:gameState.bombsTriggered,bestStreak:gameState.bestStreak,accuracy:total?Math.round(gameState.hits/total*100):0};
+ const result={score:gameState.score,hits:gameState.hits,misses:gameState.misses,bestStreak:gameState.bestStreak};
  send('finish',result);showFinished(result);
 }
 function showFinished(result){
  clearInterval(hostTimer);clearInterval(nextSignalTimer);
- document.body.className=isHost?'guide-mode':'operator-mode';updateTimer(0);show('finished');
+ document.body.className='';updateTimer(0);show('finished');
  $('finishTitle').textContent='MISSION TERMINÉE';
  $('finishText').textContent='Votre équipe a obtenu '+result.score+' points et touché '+result.hits+' cibles en cinq minutes.';
  $('finalStats').innerHTML='<div class="stat"><span>Score</span><strong>'+result.score+'</strong></div><div class="stat"><span>Cibles touchées</span><strong>'+result.hits+'</strong></div><div class="stat"><span>Meilleur combo</span><strong>'+result.bestStreak+'</strong></div>';
