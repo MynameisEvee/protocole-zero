@@ -1,71 +1,343 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PROTOCOLE ZÉRO</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOCOLE ZÉRO — Cibles</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--bg:#090e14;--panel:#121d28;--line:#34495a;--red:#ff5059;--green:#57e39a;--amber:#ffd166;--cyan:#6bdcf0;--txt:#edf4f8;--muted:#a1b1bf}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b3040,#090e14 65%);font-family:Arial,sans-serif;color:var(--txt)}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 5vw;border-bottom:1px solid var(--line);flex-wrap:wrap}.logo{font-size:clamp(22px,4vw,32px);font-weight:900;letter-spacing:3px}.logo span{color:var(--red)}.tag,.eyebrow{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:bold}.timer{font-size:28px;font-weight:900;color:var(--amber);padding:9px 16px;border:1px solid #6b5930;border-radius:9px;background:#211c12;font-variant-numeric:tabular-nums}.timer.danger{color:var(--red);border-color:var(--red)}main{max-width:1000px;margin:26px auto;padding:0 16px}.panel{background:linear-gradient(145deg,#14212d,#0e161f);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px;box-shadow:0 12px 32px #0005}h1{font-size:clamp(25px,4vw,36px);margin:8px 0}h2{font-size:21px}p{line-height:1.55;color:#c7d4dd}.muted,small{color:var(--muted)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{background:#1a2a38;border:1px solid var(--line);border-radius:10px;padding:15px}.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}input,select,button{font:inherit}input,select{width:100%;padding:12px;background:#0a131c;color:var(--txt);border:1px solid var(--line);border-radius:8px}button{padding:11px 15px;border-radius:8px;border:1px solid #496174;background:#1d3040;color:var(--txt);font-weight:bold;cursor:pointer}button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#9e292f;border-color:#ef5961}.good{background:#174832;border-color:#3a9366}.hidden{display:none!important}.players,.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;margin:14px 0}.player{padding:12px;border:1px solid var(--line);border-radius:9px;background:#1a2a38}.status{font-size:11px;color:var(--green)}.note,.success,.error{padding:12px;border-radius:8px;margin-top:12px;line-height:1.5}.note{background:#302817;color:#ffe2a0;border-left:3px solid var(--amber)}.success{background:#123527;color:#a8f4ca;border-left:3px solid var(--green)}.error{background:#351b20;color:#ffb1b1;border-left:3px solid var(--red)}.role{border:1px solid #466176;background:#1b2c3a;border-radius:10px;padding:15px;margin:12px 0}.progress{height:8px;background:#293946;border-radius:10px;overflow:hidden;margin:12px 0}.progress div{height:100%;background:var(--green);width:0}.choices button{min-height:55px;overflow-wrap:anywhere}.arena{height:220px;border:1px dashed #60798b;border-radius:10px;position:relative;background:repeating-linear-gradient(0deg,#101923,#101923 24px,#14212c 25px);overflow:hidden}.target{position:absolute;border-radius:50%;background:#a92730;border:2px solid #ff7b82;min-width:50px;min-height:50px}.map{display:grid;grid-template-columns:repeat(5,minmax(42px,65px));gap:6px;justify-content:center;margin:15px 0}.cell{height:54px;padding:0;font-size:20px}.wall{background:#38434d}.start{background:#174832}.exit{background:#17445a}.path{background:#493b1c}.code{background:#080e14;padding:15px;border-radius:9px;font:15px/1.7 Consolas,monospace;white-space:pre-wrap;color:#b9f1d0}.data-table{width:100%;border-collapse:collapse;margin:12px 0}.data-table th,.data-table td{border:1px solid var(--line);padding:9px;text-align:left}.data-table th{background:#243746}.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#253846;color:var(--cyan);font-size:12px}footer{text-align:center;color:#718391;padding:18px;font-size:12px}@media(max-width:600px){.panel{padding:16px}.timer{font-size:22px}}
-</style></head><body>
-<header><div><div class="logo">PROTOCOLE <span>ZÉRO</span></div><div class="tag">CELLULE DE CRISE · COORDINATION D'ÉQUIPE</div></div><div id="timer" class="timer">08:00</div></header>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b3040,#090e14 65%);font-family:Arial,sans-serif;color:var(--txt)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 5vw;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-size:clamp(22px,4vw,32px);font-weight:900;letter-spacing:3px}.logo span{color:var(--red)}
+.tag,.eyebrow{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:bold}
+.timer{font-size:28px;font-weight:900;color:var(--amber);padding:9px 16px;border:1px solid #6b5930;border-radius:9px;background:#211c12;font-variant-numeric:tabular-nums}
+.timer.danger{color:var(--red);border-color:var(--red)}
+main{max-width:1050px;margin:26px auto;padding:0 16px}
+.panel{background:linear-gradient(145deg,#14212d,#0e161f);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px;box-shadow:0 12px 32px #0005}
+h1{font-size:clamp(25px,4vw,36px);margin:8px 0}h2{font-size:21px}
+p{line-height:1.55;color:#c7d4dd}.muted,small{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#1a2a38;border:1px solid var(--line);border-radius:10px;padding:15px}
+.field{display:flex;flex-direction:column;gap:7px;margin:10px 0}
+input,select,button{font:inherit}
+input,select{width:100%;padding:12px;background:#0a131c;color:var(--txt);border:1px solid var(--line);border-radius:8px}
+button{padding:11px 15px;border-radius:8px;border:1px solid #496174;background:#1d3040;color:var(--txt);font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(1.2)}button:disabled{opacity:.42;cursor:not-allowed}
+.primary{background:#9e292f;border-color:#ef5961}.good{background:#174832;border-color:#3a9366}
+.hidden{display:none!important}
+.players,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;margin:14px 0}
+.player,.stat{padding:12px;border:1px solid var(--line);border-radius:9px;background:#1a2a38}
+.status{font-size:11px;color:var(--green)}
+.note,.success,.error{padding:12px;border-radius:8px;margin-top:12px;line-height:1.5}
+.note{background:#302817;color:#ffe2a0;border-left:3px solid var(--amber)}
+.success{background:#123527;color:#a8f4ca;border-left:3px solid var(--green)}
+.error{background:#351b20;color:#ffb1b1;border-left:3px solid var(--red)}
+.badge{display:inline-block;padding:6px 10px;border-radius:20px;background:#253846;color:var(--cyan);font-size:12px;font-weight:bold}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.hudbox{padding:13px;border:1px solid var(--line);border-radius:10px;background:#101a24;text-align:center}
+.hudbox strong{display:block;font-size:25px;margin-top:5px;font-variant-numeric:tabular-nums}
+.hudbox small{font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.arena{height:min(48vw,380px);min-height:260px;max-height:380px;border:1px solid #50697b;border-radius:12px;position:relative;background:radial-gradient(ellipse at center,#1a2b39,#0a121b 75%);overflow:hidden;isolation:isolate}
+.arena:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#38516522 1px,transparent 1px),linear-gradient(90deg,#38516522 1px,transparent 1px);background-size:35px 35px;pointer-events:none}
+.arena:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,transparent 30%,#0004 100%);pointer-events:none}
+.target{position:absolute;width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);font-size:25px;font-weight:900;box-shadow:0 0 18px currentColor;z-index:2;animation:pop .16s ease-out}
+.target.normal{background:#14556a;border:3px solid #70e7ff;color:#b9f5ff}
+.target.gold{width:43px;height:43px;background:#72530c;border:3px solid #ffe27a;color:#fff0aa;box-shadow:0 0 22px #ffd166}
+.target.chrono{background:#155137;border:3px solid #65efaa;color:#b9ffd9;box-shadow:0 0 20px #57e39a}
+.target.virus{background:#641e2b;border:3px solid #ff6473;color:#ffd2d6;box-shadow:0 0 20px #ff5059}
+.target.disabled{pointer-events:none;filter:grayscale(.7);opacity:.55}
+@keyframes pop{from{scale:.45;opacity:.5}to{scale:1;opacity:1}}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.legend span{font-size:12px;border:1px solid var(--line);background:#15232f;border-radius:20px;padding:7px 10px}
+.progress{height:8px;background:#293946;border-radius:10px;overflow:hidden;margin:12px 0}.progress div{height:100%;background:var(--green);width:0;transition:width .3s}
+.pilot{border:1px solid #7d6931;background:#282315;color:#ffe39a;padding:12px 14px;border-radius:9px}
+.feedback{min-height:44px;margin-top:12px}
+footer{text-align:center;color:#718391;padding:18px;font-size:12px}
+@media(max-width:600px){.panel{padding:16px}.timer{font-size:22px}.hud{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.hudbox{padding:9px 4px}.hudbox strong{font-size:20px}.target{width:52px;height:52px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="logo">PROTOCOLE <span>ZÉRO</span></div><div class="tag">CELLULE DE CRISE · DÉFI COLLECTIF</div></div>
+ <div id="timer" class="timer">05:00</div>
+</header>
 <main>
-<section id="home" class="panel"><div class="eyebrow">Accès à la cellule</div><h1>Constituez votre équipe.</h1><p>Une personne crée un salon et partage le code. Les autres le rejoignent depuis leur appareil. Les rôles sont distribués au hasard.</p>
-<div class="grid"><div class="card"><h2>Créer un salon</h2><label>Pseudo</label><input id="createName" maxlength="18" placeholder="Ton pseudo"><button class="primary" style="width:100%;margin-top:10px" id="createBtn">CRÉER UN SALON</button></div><div class="card"><h2>Rejoindre un salon</h2><label>Pseudo</label><input id="joinName" maxlength="18" placeholder="Ton pseudo"><label style="display:block;margin-top:10px">Code du salon</label><input id="roomCode" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase"><button class="good" style="width:100%;margin-top:10px" id="joinBtn">REJOINDRE</button></div></div>
-<div class="note">Aucune configuration à saisir sur les appareils des joueurs. Le service multijoueur est déjà relié au jeu.</div><div id="homeError" class="error hidden"></div></section>
-<section id="lobby" class="panel hidden"><div class="eyebrow">Salle d'attente</div><div class="row between"><h1>Salon <span id="roomLabel" style="color:var(--cyan)"></span></h1><button id="copyBtn">COPIER LE CODE</button></div><p id="lobbyMessage">En attente des joueurs…</p><div id="players" class="players"></div><label for="teamSize">Composition de l'équipe</label><select id="teamSize"><option value="3">3 joueurs — développeur, chef de projet, testeur</option><option value="2">2 joueurs — chef de projet et testeur</option></select><p class="muted">Les rôles sont attribués au hasard. Le chef de projet guide le testeur à l'oral ; le développeur détient les informations techniques secrètes.</p><button class="primary" id="startBtn">LANCER LA MISSION</button> <button id="leaveBtn">QUITTER</button><div id="lobbyError" class="error hidden"></div></section>
-<section id="game" class="hidden"><div class="panel"><div class="row between"><div><div class="eyebrow">Mission en cours</div><span id="stageLabel" class="muted"></span></div><span id="score" class="badge">0 / 5 verrous</span></div><div class="progress"><div id="progressBar"></div></div><h1 id="stageTitle"></h1><p id="stageIntro"></p><div id="rolePanel" class="role"></div><div id="challenge"></div><div id="feedback"></div><div class="row" style="margin-top:15px"><button class="good hidden" id="nextBtn">ÉPREUVE SUIVANTE →</button><button class="primary hidden" id="finishBtn">TERMINER LA MISSION</button></div></div><div class="panel"><div class="eyebrow">Équipe connectée</div><div id="gamePlayers" class="players"></div></div></section>
-<section id="finished" class="panel hidden"><div class="eyebrow">Compte rendu</div><h1 id="finishTitle"></h1><p id="finishText"></p><button class="primary" id="homeBtn">RETOUR À L'ACCUEIL</button></section>
-</main><footer>PROTOCOLE ZÉRO · BUT 1 Informatique</footer>
+<section id="home" class="panel">
+ <div class="eyebrow">Accès à la cellule</div>
+ <h1>Une équipe. Cinq minutes. Un maximum de points.</h1>
+ <p>Créez un salon et partagez son code avec votre équipe. Chaque membre rejoint la partie depuis son appareil. Vous jouez ensemble pour obtenir le meilleur score.</p>
+ <div class="grid">
+  <div class="card"><h2>Créer un salon</h2><label for="createName">Pseudo</label><input id="createName" maxlength="18" placeholder="Ton pseudo"><button class="primary" style="width:100%;margin-top:10px" id="createBtn">CRÉER UN SALON</button></div>
+  <div class="card"><h2>Rejoindre un salon</h2><label for="joinName">Pseudo</label><input id="joinName" maxlength="18" placeholder="Ton pseudo"><label for="roomCode" style="display:block;margin-top:10px">Code du salon</label><input id="roomCode" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase"><button class="good" style="width:100%;margin-top:10px" id="joinBtn">REJOINDRE</button></div>
+ </div>
+ <div class="note"><b>Règle d'équipe :</b> une seule personne pilote à la fois. Le pilote change automatiquement toutes les minutes. Les autres membres observent, annoncent les cibles spéciales et aident à garder le rythme.</div>
+ <div id="homeError" class="error hidden"></div>
+</section>
+<section id="lobby" class="panel hidden">
+ <div class="eyebrow">Salle d'attente</div>
+ <div class="row between"><h1>Salon <span id="roomLabel" style="color:var(--cyan)"></span></h1><button id="copyBtn">COPIER LE CODE</button></div>
+ <p id="lobbyMessage">En attente des joueurs…</p>
+ <div id="players" class="players"></div>
+ <label for="teamSize">Taille de l'équipe</label>
+ <select id="teamSize"><option value="2">2 joueurs</option><option value="3" selected>3 joueurs</option></select>
+ <p class="muted">Tout le monde voit la même partie et partage le même score. Le pilote change chaque minute pour que chacun puisse jouer.</p>
+ <button class="primary" id="startBtn">LANCER LE DÉFI</button> <button id="leaveBtn">QUITTER</button>
+ <div id="lobbyError" class="error hidden"></div>
+</section>
+<section id="game" class="hidden">
+ <div class="panel">
+  <div class="row between"><div><div class="eyebrow">Défi collectif · 5 minutes</div><span class="muted" id="gameRoom"></span></div><span class="badge" id="teamBadge">ÉQUIPE</span></div>
+  <div class="hud">
+   <div class="hudbox"><small>Score commun</small><strong id="score">0</strong></div>
+   <div class="hudbox"><small>Cibles touchées</small><strong id="hits">0</strong></div>
+   <div class="hudbox"><small>Série actuelle</small><strong id="streak">0</strong></div>
+  </div>
+  <div class="progress"><div id="timeBar"></div></div>
+  <div class="row between"><div class="pilot" id="pilotInfo">Pilote : —</div><span class="badge" id="comboInfo">COMBO INACTIF</span></div>
+  <p id="gameInstruction">Repérez et touchez les cibles.</p>
+  <div class="arena" id="arena" aria-label="Zone de cibles"></div>
+  <div class="legend">
+   <span>● Cible normale : +1</span><span>✦ Dorée : +3</span><span>◷ Chrono : +5 sec</span><span>✖ Virus : −2 et −5 sec</span>
+  </div>
+  <div id="feedback" class="feedback"></div>
+ </div>
+ <div class="panel"><div class="eyebrow">Statistiques de l'équipe</div><div id="gamePlayers" class="stats"></div></div>
+</section>
+<section id="finished" class="panel hidden">
+ <div class="eyebrow">Compte rendu de mission</div>
+ <h1 id="finishTitle">DÉFI TERMINÉ</h1>
+ <p id="finishText"></p>
+ <div id="finalStats" class="stats"></div>
+ <button class="primary" id="homeBtn">RETOUR À L'ACCUEIL</button>
+</section>
+</main>
+<footer>PROTOCOLE ZÉRO · BUT 1 Informatique</footer>
 <script>
 const SUPABASE_URL='https://qnexfjoucasefjaqxtef.supabase.co';
 const SUPABASE_KEY='sb_publishable_BG5T0dltVy9ws2ROd-mSxQ_kFoDvqFB';
 const $=id=>document.getElementById(id);
-const uid=localStorage.getItem('pz_uid')||crypto.randomUUID();localStorage.setItem('pz_uid',uid);
-let client,channel,room='',name='',isHost=false,players={},roles={},gameState=null,timerHandle=null,orderPicked=[],actionLocked=false;
-const stages=[
-{title:'Signal parasite',intro:'La balise rouge se déplace dans le secteur. Le testeur doit la neutraliser trois fois.',kind:'target',secret:'La cible se déplace dans toute la zone. Oriente le chef avec les repères visuels que tu observes : elle peut être à gauche/droite et en haut/bas.',pm:'Le testeur doit cliquer trois fois sur la cible rouge. Demande-lui d’abord où elle se trouve, puis guide-le avec des repères simples.',tester:'Repère la cible rouge et clique dessus trois fois. Écoute les indications de ton chef.',},
-{title:'Conversion d’urgence',intro:'Le terminal exige la représentation binaire du nombre décimal 13 sur quatre bits.',kind:'choice',secret:'13 en binaire sur 4 bits = 1101 (8 + 4 + 1).',pm:'Il faut convertir 13 en binaire sur quatre bits. Fais décomposer le nombre en puissances de deux : 8 + 4 + 1.',tester:'Choisis le code binaire correspondant à 13.',options:['1011','1101','1110','1001'],correct:'1101'},
-{title:'Évacuation du réseau',intro:'Le testeur voit une grille. Il doit rejoindre la sortie en évitant les zones bloquées. Le chef ne voit pas la grille.',kind:'grid',secret:'Chemin sûr : depuis S, aller quatre fois HAUT, puis quatre fois DROITE jusqu’à E. Les cases grises sont bloquées. Donne les directions une par une et attends la confirmation.',pm:'Le testeur voit une grille 5×5 avec un départ S, une sortie E et des cases bloquées. Demande-lui de décrire ce qu’il voit et guide-le case par case. Le chemin doit éviter les murs ; ne lui donne pas toute la séquence d’un coup.',tester:'Tu es sur la case S. Déplace-toi avec les flèches à l’écran pour atteindre E. Les murs gris sont infranchissables. Ton chef ne voit pas ta grille : décris-lui les repères.',},
-{title:'Débogage sous pression',intro:'Un contrôle d’accès refuse parfois les utilisateurs majeurs. Identifiez la condition fautive dans le programme.',kind:'debug',options:['Remplacer > par >=','Remplacer > par <','Remplacer age par 18','Supprimer le if'],correct:'Remplacer > par >=',secret:'La condition correcte est age >= 18. Le bug est age > 18 : une personne de 18 ans est refusée. Le chef doit faire préciser au testeur le cas limite age = 18.',pm:'Le programme doit accepter une personne dès 18 ans. Demande au testeur de tester mentalement le cas age = 18. La condition actuelle exclut-elle ce cas ?',tester:'Lis le code affiché. Choisis la modification minimale qui corrige le cas d’une personne ayant exactement 18 ans.',options:['Remplacer > par >=','Remplacer > par <','Remplacer age par 18','Supprimer le if'],correct:'Remplacer > par >='},
-{title:'Interception SQL',intro:'La base contient des réservations. Il faut retrouver les clients ayant réservé le vol 42, sans afficher deux fois un même nom.',kind:'sql',options:['SELECT nom FROM CLIENT WHERE id_vol=42;','SELECT DISTINCT C.nom FROM CLIENT C JOIN RESERVATION R ON C.id_client=R.id_client WHERE R.id_vol=42;','SELECT DISTINCT nom FROM RESERVATION WHERE id_client=42;','SELECT C.nom FROM CLIENT C JOIN RESERVATION R ON C.id_client=R.id_vol WHERE R.id_vol=42;'],correct:'SELECT DISTINCT C.nom FROM CLIENT C JOIN RESERVATION R ON C.id_client=R.id_client WHERE R.id_vol=42;',secret:'Résultat attendu : ALI, DURAND. La requête doit sélectionner DISTINCT nom depuis CLIENT joint à RESERVATION sur id_client, avec WHERE id_vol = 42.',pm:'Le testeur voit deux tables et quatre propositions. Fais-lui repérer la jointure entre CLIENT et RESERVATION, le filtre sur le vol 42 et l’élimination des doublons.',tester:'À partir des deux tables, choisis la requête qui renvoie les noms des clients du vol 42 sans doublons.',options:['SELECT nom FROM CLIENT WHERE id_vol=42;','SELECT DISTINCT C.nom FROM CLIENT C JOIN RESERVATION R ON C.id_client=R.id_client WHERE R.id_vol=42;','SELECT DISTINCT nom FROM RESERVATION WHERE id_client=42;','SELECT C.nom FROM CLIENT C JOIN RESERVATION R ON C.id_client=R.id_vol WHERE R.id_vol=42;'],correct:'SELECT DISTINCT C.nom FROM CLIENT C JOIN RESERVATION R ON C.id_client=R.id_client WHERE R.id_vol=42;'}
-];
-const gridWalls=['1,1','1,3','2,3','3,1','3,2','4,3'];
+const uid=localStorage.getItem('pz_uid')||crypto.randomUUID();
+localStorage.setItem('pz_uid',uid);
+let client,channel,room='',name='',isHost=false,players={},gameState=null,timerHandle=null,targetHandle=null;
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function broadcast(event,payload){if(channel)channel.send({type:'broadcast',event,payload})}
-function error(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}
 function show(id){['home','lobby','game','finished'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-async function connect(n,code,host){name=n;room=code;isHost=host;client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);channel=client.channel('pz-room-'+room,{config:{presence:{key:uid},broadcast:{self:false}}});
-channel.on('presence',{event:'sync'},()=>{syncPlayers()});
-channel.on('broadcast',{event:'lobby'},p=>{if(!isHost){players={};(p.payload.players||[]).forEach(x=>players[x.id]=x);$('teamSize').value=p.payload.teamSize;renderPlayers()}});
-channel.on('broadcast',{event:'start'},p=>{roles=p.payload.roles;gameState=p.payload.state;show('game');renderGame();if(!isHost)updateTimer(gameState.time)});
-channel.on('broadcast',{event:'state'},p=>{if(!isHost){gameState=p.payload;renderGame()}});
-channel.on('broadcast',{event:'tick'},p=>{if(!isHost)updateTimer(p.payload)});
-channel.on('broadcast',{event:'action'},p=>{if(isHost)handleAction(p.payload)});
-channel.on('broadcast',{event:'finish'},p=>showFinished(p.payload));
-await new Promise((resolve,reject)=>{let done=false;const timeout=setTimeout(()=>{if(!done)reject(Error('Connexion impossible. Réessaie dans quelques instants.'))},10000);channel.subscribe(async s=>{if(s==='SUBSCRIBED'&&!done){done=true;clearTimeout(timeout);await channel.track({id:uid,name,host:isHost});$('roomLabel').textContent=room;show('lobby');syncPlayers();resolve()}if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){if(!done){done=true;clearTimeout(timeout);reject(Error('Le service multijoueur ne répond pas.'))}}})})}
-function syncPlayers(){players={};Object.values(channel.presenceState()).flat().forEach(p=>{if(p.id)players[p.id]=p});renderPlayers();if(isHost)broadcast('lobby',{players:Object.values(players),teamSize:+$('teamSize').value})}
-function renderPlayers(){const list=Object.values(players);$('players').innerHTML=list.map(p=>'<div class="player"><b>'+esc(p.name)+'</b><div class="status">● En ligne</div></div>').join('')||'<p class="muted">En attente…</p>';$('gamePlayers').innerHTML=$('players').innerHTML;$('lobbyMessage').textContent=list.length+' joueur(s) connecté(s)';$('startBtn').disabled=!isHost||list.length!==+$('teamSize').value}
-$('createBtn').onclick=async()=>{try{const n=$('createName').value.trim();if(!n)throw Error('Entre un pseudo.');await connect(n,Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join(''),true)}catch(e){error('homeError',e.message)}};
-$('joinBtn').onclick=async()=>{try{const n=$('joinName').value.trim(),c=$('roomCode').value.trim().toUpperCase();if(!n||c.length!==5)throw Error('Entre un pseudo et un code de 5 caractères.');await connect(n,c,false)}catch(e){error('homeError',e.message)}};
-$('teamSize').onchange=()=>{if(isHost){broadcast('lobby',{players:Object.values(players),teamSize:+$('teamSize').value});renderPlayers()}};
-$('copyBtn').onclick=()=>navigator.clipboard?.writeText(room).then(()=>alert('Code copié : '+room)).catch(()=>alert('Code : '+room));
+function setError(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}
+function hideError(id){$(id).classList.add('hidden')}
+function readPresence(){
+ players={};
+ Object.values(channel.presenceState()).flat().forEach(p=>{if(p.id)players[p.id]=p});
+ renderPlayers();
+ if(isHost)sendLobby();
+}
+function sendLobby(){broadcast('lobby',{players:Object.values(players),teamSize:+$('teamSize').value})}
+function renderPlayers(){
+ const list=Object.values(players);
+ $('players').innerHTML=list.map(p=>'<div class="player"><b>'+esc(p.name)+'</b><div class="status">● En ligne</div></div>').join('')||'<p class="muted">En attente…</p>';
+ $('lobbyMessage').textContent=list.length+' joueur(s) connecté(s)';
+ $('startBtn').disabled=!isHost||list.length!==+$('teamSize').value;
+ $('teamSize').disabled=!isHost;
+}
+async function connect(n,code,host){
+ name=n;room=code;isHost=host;
+ client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ channel=client.channel('pz-room-'+room,{config:{presence:{key:uid},broadcast:{self:false}}});
+ channel.on('presence',{event:'sync'},readPresence);
+ channel.on('broadcast',{event:'lobby'},p=>{
+  if(!isHost){players={};(p.payload.players||[]).forEach(x=>players[x.id]=x);$('teamSize').value=p.payload.teamSize;renderPlayers()}
+ });
+ channel.on('broadcast',{event:'start'},p=>{
+  gameState=p.payload;
+  show('game');
+  renderGame();
+  updateTimer(gameState.timeLeft);
+ });
+ channel.on('broadcast',{event:'state'},p=>{
+  if(!isHost){gameState=p.payload;renderGame();updateTimer(gameState.timeLeft)}
+ });
+ channel.on('broadcast',{event:'action'},p=>{if(isHost)handleHit(p.payload)});
+ channel.on('broadcast',{event:'finish'},p=>showFinished(p.payload));
+ await new Promise((resolve,reject)=>{
+  let done=false;
+  const timeout=setTimeout(()=>{if(!done){done=true;reject(Error('Connexion impossible. Réessaie dans quelques instants.'))}},10000);
+  channel.subscribe(async status=>{
+   if(status==='SUBSCRIBED'&&!done){
+    done=true;clearTimeout(timeout);
+    await channel.track({id:uid,name:name});
+    $('roomLabel').textContent=room;
+    $('gameRoom').textContent='SALON '+room;
+    show('lobby');
+    readPresence();
+    resolve();
+   }
+   if((status==='CHANNEL_ERROR'||status==='TIMED_OUT')&&!done){done=true;clearTimeout(timeout);reject(Error('Le service multijoueur ne répond pas.'))}
+  });
+ });
+}
+$('createBtn').onclick=async()=>{
+ hideError('homeError');
+ try{
+  const n=$('createName').value.trim();
+  if(!n)throw Error('Entre un pseudo.');
+  const code=Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
+  await connect(n,code,true);
+ }catch(e){setError('homeError',e.message)}
+};
+$('joinBtn').onclick=async()=>{
+ hideError('homeError');
+ try{
+  const n=$('joinName').value.trim(),code=$('roomCode').value.trim().toUpperCase();
+  if(!n||code.length!==5)throw Error('Entre un pseudo et un code de 5 caractères.');
+  await connect(n,code,false);
+ }catch(e){setError('homeError',e.message)}
+};
+$('teamSize').onchange=()=>{if(isHost){sendLobby();renderPlayers()}};
+$('copyBtn').onclick=()=>navigator.clipboard?.writeText(room).then(()=>alert('Code copié : '+room)).catch(()=>alert('Code du salon : '+room));
 $('leaveBtn').onclick=()=>location.reload();
-$('startBtn').onclick=()=>{syncPlayers();const size=+$('teamSize').value;if(Object.keys(players).length!==size){error('lobbyError','Il faut exactement '+size+' joueurs connectés.');return}const ids=shuffle(Object.keys(players)),rs=size===3?['developpeur','chef','testeur']:['chef','testeur'];roles={};ids.forEach((id,i)=>roles[id]=rs[i]);gameState={index:0,score:0,time:480,solved:false,hits:0,feedback:'',gridPos:20,optionOrders:stages.map(s=>s.options?shuffle(s.options):[])};broadcast('start',{roles,state:gameState});show('game');renderGame();clearInterval(timerHandle);timerHandle=setInterval(()=>{if(!gameState||gameState.solved)return;gameState.time=Math.max(0,gameState.time-1);updateTimer(gameState.time);broadcast('tick',gameState.time);if(gameState.time<=0){const d={won:false,score:gameState.score};broadcast('finish',d);showFinished(d)}},1000)};
-function updateTimer(t){$('timer').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');$('timer').classList.toggle('danger',t<=60)}
-function role(){return roles[uid]||'spectateur'}
-function renderGame(){if(!gameState)return;const s=stages[gameState.index],r=role();updateTimer(gameState.time);$('stageLabel').textContent='ÉPREUVE '+(gameState.index+1)+' / 5';$('score').textContent=gameState.score+' / 5 verrous';$('progressBar').style.width=(gameState.score/5*100)+'%';$('stageTitle').textContent=s.title;$('stageIntro').textContent=s.intro;$('feedback').innerHTML=gameState.feedback?'<div class="'+(gameState.solved?'success':'note')+'">'+esc(gameState.feedback)+'</div>':'';$('rolePanel').innerHTML=r==='developpeur'?'<div class="eyebrow">Canal développeur · confidentiel</div><b>Informations techniques</b><p>'+esc(s.secret)+'</p><small>Transmets les informations au chef de projet à l’oral. Le testeur ne doit pas voir cette fiche.</small>':r==='chef'?'<div class="eyebrow">Canal chef de projet</div><b>Brief de mission</b><p>'+esc(s.pm)+'</p><small>Tu ne vois pas l’écran du testeur. Pose des questions et guide-le sans toucher son appareil.</small>':'<div class="eyebrow">Canal testeur · écran opérateur</div><b>Consigne</b><p>'+esc(s.tester)+'</p><small>Seul le testeur peut manipuler cette interface. En cas d’erreur : −5 secondes et 3 secondes de blocage.</small>';
-const c=$('challenge');c.innerHTML='';if(r==='testeur'&&!gameState.solved){if(s.kind==='target'){c.innerHTML='<div class="arena" id="arena"><button class="target" id="target">●</button></div><p>Balises neutralisées : <b id="hits">'+gameState.hits+'/3</b></p>';moveTarget();$('target').onclick=()=>sendAction({kind:'target'})}
-if(s.kind==='choice'||s.kind==='debug'||s.kind==='sql'){if(s.kind==='debug')c.innerHTML='<div class="code">if (age > 18) {\n  System.out.println("Accès autorisé");\n} else {\n  System.out.println("Accès refusé");\n}</div><p>Cas à vérifier : age = 18</p>';if(s.kind==='sql')c.innerHTML='<table class="data-table"><tr><th>CLIENT</th><th></th><th>RESERVATION</th></tr><tr><td>id_client | nom</td><td></td><td>id_client | id_vol</td></tr><tr><td>1 | ALI</td><td></td><td>1 | 42</td></tr><tr><td>2 | DURAND</td><td></td><td>1 | 17</td></tr><tr><td>3 | ALI</td><td></td><td>3 | 42</td></tr><tr><td>4 | MARTIN</td><td></td><td>4 | 12</td></tr></table>';const opts=gameState.optionOrders[gameState.index];c.innerHTML+='<div class="choices">'+opts.map((o,i)=>'<button data-answer="'+i+'">'+esc(o)+'</button>').join('')+'</div>';c.querySelectorAll('[data-answer]').forEach((b,i)=>b.onclick=()=>sendAction({kind:'choice',answer:opts[i]}))}
-if(s.kind==='grid')drawGrid();
-}else if(r!=='testeur')c.innerHTML='<div class="note">L’interface de manipulation est visible uniquement sur l’appareil du testeur. Communiquez à l’oral.</div>';
-$('nextBtn').classList.toggle('hidden',!isHost||!gameState.solved||gameState.index===4);$('finishBtn').classList.toggle('hidden',!isHost||!gameState.solved||gameState.index!==4)}
-function moveTarget(){const a=$('arena'),t=$('target');if(!a||!t)return;t.style.left=Math.max(0,Math.random()*(a.clientWidth-55))+'px';t.style.top=Math.max(0,Math.random()*(a.clientHeight-55))+'px'}
-function drawGrid(){let pos=gameState.gridPos||0;const cells=[];for(let i=0;i<25;i++){const x=i%5,y=Math.floor(i/5),key=x+','+y;let cls='',label='';if(i===20){cls='start';label='S'}else if(i===4){cls='exit';label='E'}else if(gridWalls.includes(key)){cls='wall';label='■'}else if(i===pos){cls='path';label='●'}cells.push('<button class="cell '+cls+'" data-move="'+i+'" '+(gridWalls.includes(key)||i===20||i===4?'disabled':'')+'>'+label+'</button>')} $('challenge').innerHTML='<div class="map">'+cells.join('')+'</div><div class="row" style="justify-content:center"><button data-dir="up">↑</button></div><div class="row" style="justify-content:center"><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div><p class="muted" style="text-align:center">Position actuelle : ligne '+(Math.floor(pos/5)+1)+', colonne '+(pos%5+1)+'</p>';$('challenge').querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>moveGrid(b.dataset.dir))}
-function moveGrid(d){const p=gameState.gridPos||20,x=p%5,y=Math.floor(p/5),delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d],nx=x+delta[0],ny=y+delta[1];if(nx<0||nx>4||ny<0||ny>4)return;const next=ny*5+nx;if(gridWalls.includes(nx+','+ny)){sendAction({kind:'grid-wall'});return}gameState.gridPos=next;if(next===4){sendAction({kind:'grid-win'});return}renderGame()}
-function sendAction(a){if(actionLocked||gameState.solved)return;if(!isHost)broadcast('action',{...a,from:uid});else handleAction({...a,from:uid})}
-function handleAction(a){if(!gameState||gameState.solved||gameState.cooldownUntil>Date.now())return;const s=stages[gameState.index];let ok=false;if(a.kind==='target'){gameState.hits++;ok=gameState.hits>=3;if(!ok){gameState.feedback='Balise touchée : '+gameState.hits+'/3.';broadcast('state',gameState);renderGame();return}}else if(a.kind==='choice')ok=a.answer===s.correct;else if(a.kind==='grid-wall'){ok=false;gameState.feedback='Obstacle ! Le déplacement est bloqué.';applyPenalty(false);return}else if(a.kind==='grid-win')ok=true;if(ok){gameState.solved=true;gameState.score++;gameState.feedback='Verrou désactivé ! Bonne coordination.';broadcast('state',gameState);renderGame()}else applyPenalty(true)}
-function applyPenalty(showMsg){gameState.time=Math.max(0,gameState.time-5);gameState.cooldownUntil=Date.now()+3000;gameState.feedback=(showMsg?'Mauvaise réponse. ':'Obstacle. ')+'−5 secondes. Reprise dans 3 secondes.';actionLocked=true;broadcast('state',gameState);renderGame();setTimeout(()=>{actionLocked=false;gameState.cooldownUntil=0;gameState.feedback='Vous pouvez réessayer.';broadcast('state',gameState);renderGame()},3000)}
-$('nextBtn').onclick=()=>{if(!isHost||!gameState.solved)return;gameState.index++;gameState.solved=false;gameState.feedback='';gameState.hits=0;gameState.gridPos=20;gameState.cooldownUntil=0;broadcast('state',gameState);renderGame()};
-$('finishBtn').onclick=()=>{const d={won:gameState.score===5,score:gameState.score};broadcast('finish',d);showFinished(d)};
-function showFinished(d){clearInterval(timerHandle);show('finished');$('finishTitle').textContent=d.won?'SYSTÈME SÉCURISÉ':'MISSION TERMINÉE';$('finishText').textContent=d.won?'Les cinq verrous sont désactivés. Votre équipe a réussi grâce à sa coordination.':d.score+'/5 verrous désactivés. Analysez votre communication et vos stratégies.'}
+function makeTarget(){
+ const roll=Math.random();
+ let type='normal';
+ if(roll<0.13)type='gold';
+ else if(roll<0.23)type='chrono';
+ else if(roll<0.32)type='virus';
+ return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),type:type,x:8+Math.random()*84,y:12+Math.random()*76,expiresAt:Date.now()+1550};
+}
+function startGame(){
+ const roster=Object.values(players);
+ if(roster.length!==+$('teamSize').value){setError('lobbyError','Il faut exactement '+$('teamSize').value+' joueurs connectés.');return}
+ gameState={
+  running:true,timeLeft:300,score:0,hits:0,misses:0,streak:0,bestStreak:0,comboLeft:0,
+  roster:roster.map(p=>({id:p.id,name:p.name,hits:0,points:0})),
+  turnOrder:shuffle(roster.map(p=>p.id)),target:makeTarget(),feedback:'Le défi commence ! Communiquez et faites tourner le pilote.',
+  lastHitBy:''
+ };
+ broadcast('start',gameState);
+ show('game');renderGame();updateTimer(300);
+ clearInterval(timerHandle);clearInterval(targetHandle);
+ timerHandle=setInterval(()=>{
+  if(!gameState||!gameState.running)return;
+  gameState.timeLeft=Math.max(0,gameState.timeLeft-1);
+  if(gameState.comboLeft>0)gameState.comboLeft--;
+  updateTimer(gameState.timeLeft);
+  if(gameState.timeLeft<=0){finishGame();return}
+  sendState();
+ },1000);
+ targetHandle=setInterval(()=>{
+  if(!gameState||!gameState.running)return;
+  if(Date.now()>=gameState.target.expiresAt){gameState.misses++;gameState.target=makeTarget();sendState()}
+ },120);
+}
+$('startBtn').onclick=()=>{hideError('lobbyError');startGame()};
+function currentPilotId(){
+ if(!gameState||!gameState.turnOrder.length)return '';
+ const elapsed=300-gameState.timeLeft;
+ const turn=Math.floor(elapsed/60)%gameState.turnOrder.length;
+ return gameState.turnOrder[turn];
+}
+function currentPilotName(){
+ const person=gameState.roster.find(p=>p.id===currentPilotId());
+ return person?person.name:'—';
+}
+function updateTimer(t){
+ $('timer').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+ $('timer').classList.toggle('danger',t<=45);
+}
+function sendState(){broadcast('state',gameState);renderGame()}
+function requestHit(targetId){
+ if(!gameState||!gameState.running||uid!==currentPilotId())return;
+ const action={targetId:targetId,playerId:uid};
+ if(isHost)handleHit(action);else broadcast('action',action);
+}
+function handleHit(action){
+ if(!gameState||!gameState.running||action.playerId!==currentPilotId()||action.targetId!==gameState.target.id)return;
+ const target=gameState.target;
+ const player=gameState.roster.find(p=>p.id===action.playerId);
+ if(!player)return;
+ let message='',points=0;
+ if(target.type==='virus'){
+  gameState.score=Math.max(0,gameState.score-2);
+  gameState.timeLeft=Math.max(0,gameState.timeLeft-5);
+  gameState.streak=0;
+  message='Virus touché ! −2 points et −5 secondes. Reprenez votre coordination.';
+ }else{
+  points=target.type==='gold'?3:1;
+  if(gameState.comboLeft>0)points*=2;
+  gameState.score+=points;
+  gameState.hits++;
+  gameState.streak++;
+  player.hits++;
+  player.points+=points;
+  if(target.type==='chrono'){
+   gameState.timeLeft=Math.min(330,gameState.timeLeft+5);
+   message='Bonus chrono ! +'+points+' point(s) et +5 secondes.';
+  }else if(target.type==='gold'){
+   message='Cible dorée ! +'+points+' points.';
+  }else{
+   message='Bien joué ! +'+points+' point(s).';
+  }
+  if(gameState.streak>gameState.bestStreak)gameState.bestStreak=gameState.streak;
+  if(gameState.streak>0&&gameState.streak%5===0){
+   gameState.comboLeft=8;
+   message+=' COMBO ×2 ACTIVÉ pendant 8 secondes !';
+  }
+ }
+ gameState.lastHitBy=player.name;
+ gameState.feedback=message;
+ gameState.target=makeTarget();
+ if(gameState.timeLeft<=0){finishGame();return}
+ sendState();
+}
+function renderGame(){
+ if(!gameState)return;
+ updateTimer(gameState.timeLeft);
+ $('score').textContent=gameState.score;
+ $('hits').textContent=gameState.hits;
+ $('streak').textContent=gameState.streak;
+ $('timeBar').style.width=(gameState.timeLeft/300*100)+'%';
+ $('pilotInfo').textContent='Pilote actuel : '+currentPilotName();
+ const remaining=60-((300-gameState.timeLeft)%60);
+ $('teamBadge').textContent=gameState.roster.length+' JOUEURS';
+ $('comboInfo').textContent=gameState.comboLeft>0?'COMBO ×2 · '+gameState.comboLeft+'s':'COMBO INACTIF';
+ const isPilot=uid===currentPilotId();
+ $('gameInstruction').textContent=isPilot?'C’est ton tour : clique sur les cibles avant qu’elles disparaissent !':'Tu es en soutien : repère les cibles, annonce leur type et prépare le prochain pilote ('+remaining+' s avant le relais).';
+ $('feedback').innerHTML=gameState.feedback?'<div class="'+(gameState.feedback.indexOf('Virus')>=0?'note':'success')+'">'+esc(gameState.feedback)+'</div>':'';
+ const a=$('arena');
+ const t=gameState.target;
+ const symbol={normal:'●',gold:'✦',chrono:'◷',virus:'✖'}[t.type]||'●';
+ const targetButton=document.createElement('button');
+ targetButton.className='target '+t.type+(isPilot?'':' disabled');
+ targetButton.textContent=symbol;
+ targetButton.title=isPilot?'Cliquer pour toucher la cible':'Attends ton tour de pilote';
+ targetButton.style.left=t.x+'%';
+ targetButton.style.top=t.y+'%';
+ targetButton.disabled=!isPilot;
+ targetButton.onclick=()=>requestHit(t.id);
+ a.replaceChildren(targetButton);
+ $('gamePlayers').innerHTML=gameState.roster.map(p=>{
+  const active=p.id===currentPilotId();
+  return '<div class="stat"><b>'+esc(p.name)+(active?' · PILOTE':'')+'</b><div class="muted">'+p.hits+' cible(s) · '+p.points+' point(s)</div></div>';
+ }).join('');
+}
+function finishGame(){
+ if(!isHost||!gameState||!gameState.running)return;
+ gameState.running=false;
+ const result={score:gameState.score,hits:gameState.hits,misses:gameState.misses,bestStreak:gameState.bestStreak,roster:gameState.roster};
+ broadcast('finish',result);
+ showFinished(result);
+}
+function showFinished(result){
+ clearInterval(timerHandle);clearInterval(targetHandle);
+ $('timer').textContent='00:00';$('timer').classList.add('danger');
+ show('finished');
+ $('finishTitle').textContent='DÉFI TERMINÉ';
+ $('finishText').textContent='Votre équipe a marqué '+result.score+' point(s) en touchant '+result.hits+' cible(s). Meilleure série : '+result.bestStreak+'.';
+ $('finalStats').innerHTML=(result.roster||[]).map(p=>'<div class="stat"><b>'+esc(p.name)+'</b><div class="muted">'+p.hits+' cible(s) · '+p.points+' point(s)</div></div>').join('');
+}
 $('homeBtn').onclick=()=>location.reload();
-</script></body></html>
+</script>
+</body>
+</html>
